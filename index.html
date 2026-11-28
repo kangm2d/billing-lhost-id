@@ -4979,14 +4979,23 @@ async function perpendekLinkNota(linkPanjang){
 }
 async function tukarLinkNotaJadiPendek(textPanjang){
   try{
-    const m = textPanjang.match(/https?:\/\/[^\s\n'"]+nota\?q=[^\s\n'"]+/);
+    // Regex baru: cari link https apapun, tidak harus nota?q=, jadi nota.html?q= juga ketemu
+    const m = textPanjang.match(/https:\/\/[^\s\n'"]+/);
     if(!m) return textPanjang;
-    // Total max 4 detik, lewat dari itu pakai link panjang biar tidak nyangkut, tidak perlu klik 2x
+    const linkPanjang = m[0].replace(/[)\]]+$/, '');
+    if(linkPanjang.length < 60) return textPanjang;
+
+    // Total max 4 detik, lewat dari itu pakai link panjang biar tidak nyangkut
     const pendek = await Promise.race([
-      perpendekLinkNota(m),
-      new Promise(function(res){ setTimeout(function(){ res(m); }, 4000); })
+      (async () => {
+        const r = await fetch('https://nota-lhost.kangm2d.workers.dev/?url=' + encodeURIComponent(linkPanjang));
+        const t = (await r.text()).trim();
+        if(t.startsWith('http') && t.length < 60 && !t.includes('github.io')) return t;
+        return linkPanjang;
+      })(),
+      new Promise(function(res){ setTimeout(function(){ res(linkPanjang); }, 4000); })
     ]);
-    return textPanjang.split(m).join(pendek);
+    return textPanjang.split(linkPanjang).join(pendek);
   }catch(e){ return textPanjang; }
 }
 function buildReceiptWhatsAppText(tx) {
@@ -5209,6 +5218,21 @@ function buildReceiptWhatsAppText(tx) {
 
     const phone = formatPhoneForWA(cust.phone);
     window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg), '_blank');
+}
+		async function tukarLinkNotaJadiPendek(text){
+  try{
+    if(!text) return text;
+    const m = text.match(/https:\/\/[^\s]+/);
+    if(!m) return text;
+    const linkPanjang = m[0].replace(/[)\]]+$/, '');
+    if(linkPanjang.length < 60) return text;
+    const r = await fetch('https://nota-lhost.kangm2d.workers.dev/?url=' + encodeURIComponent(linkPanjang));
+    const pendek = (await r.text()).trim();
+    if(pendek.startsWith('http') && pendek.length < 60 && !pendek.includes('github.io')){
+      return text.replace(linkPanjang, pendek);
+    }
+  }catch(e){ console.log('Shorten gagal', e); }
+  return text;
 }
         function formatPhoneForWA(phone) {
             if (!phone) return '';
