@@ -5218,7 +5218,10 @@ function buildReceiptWhatsAppText(tx) {
 
     msg += 'Sekedar Mengingatkan !- Mohon segera melakukan pembayaran agar layanan internet tetap lancar. Terima kasih atas kerjasamanya.! \u{1F64F}';
 
-    const waUrl = `https://whatsapp.com{phone}&text=${encodeURIComponent(msg)}`;
+    const phone = formatPhoneForWA(cust.phone);
+
+// Gunakan ://whatsapp.com (bukan wa.me) agar emoji tidak rusak saat redirect
+const waUrl = 'https://://whatsapp.com/send?phone=' + phone + '&text=' + encodeURIComponent(msg);
 window.open(waUrl, '_blank');
 }
 		async function tukarLinkNotaJadiPendek(text){
