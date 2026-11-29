@@ -5218,8 +5218,8 @@ function buildReceiptWhatsAppText(tx) {
 
     msg += 'Sekedar Mengingatkan !- Mohon segera melakukan pembayaran agar layanan internet tetap lancar. Terima kasih atas kerjasamanya.! \u{1F64F}';
 
-    const phone = formatPhoneForWA(cust.phone);
-    window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg), '_blank');
+    const waUrl = `https://whatsapp.com{phone}&text=${encodeURIComponent(msg)}`;
+window.open(waUrl, '_blank');
 }
 		async function tukarLinkNotaJadiPendek(text){
   try{
