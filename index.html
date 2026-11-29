@@ -5203,7 +5203,8 @@ function buildReceiptWhatsAppText(tx) {
     const singleRem = Math.max(0, firstBill.amount - firstBill.paidAmount);
 
     // Susun pesan WA sesuai format persis yang Anda inginkan
-    let msg = 'Halo Yth. Bapak/Ibu pelanggan setia : *' + cust.name + '*,\n' +
+    let msg = `*📢 INFO PEMBAYARAN*,\n` +
+              'Hallo Yth. Bapak/Ibu pelanggan setia : *' + cust.name + '*,\n' +
               'Kami dari *' + db.settings.bizName + '*,\n' +
 			  'Menginformasikan tagihan internet WiFi Anda:\n' +
               '• Periode : ' + periodeText + '\n' +
@@ -5215,7 +5216,7 @@ function buildReceiptWhatsAppText(tx) {
         msg += '*Total Keseluruhan (' + unpaidBills.length + ' Bulan): ' + formatRupiah(totalRem) + '*\n';
     }
 
-    msg += 'Sekedar Mengingatkan !- Mohon segera melakukan pembayaran agar layanan internet tetap lancar. Terima kasih atas kerjasamanya.';
+    msg += 'Sekedar Mengingatkan !- Mohon segera melakukan pembayaran agar layanan internet tetap lancar. Terima kasih atas kerjasamanya.! 🙏';
 
     const phone = formatPhoneForWA(cust.phone);
     window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg), '_blank');
