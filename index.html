@@ -444,10 +444,10 @@
                             </div>
                         </div>
                     </div>
-
-                    <!-- Aksi Cepat & Transaksi Terakhir -->
-                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                        <!-- Aksi Cepat -->
+                                       <!-- Aksi Cepat, Broadcast WA & Transaksi Terakhir (MENDATAR 3 KOLOM) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                        
+                        <!-- KOLOM 1 (KIRI): Menu Cepat Kasir -->
                         <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
                             <h3 class="font-bold text-slate-900 text-base">Menu Cepat Kasir</h3>
                             <button onclick="switchTab('tagihan')" class="w-full flex items-center justify-between p-3.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 font-semibold text-sm transition">
@@ -468,31 +468,72 @@
                             </button>
                         </div>
 
-                        <!-- Transaksi Terakhir -->
-                        <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <!-- KOLOM 2 (TENGAH): Broadcast Info WA Grup -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                            <div class="flex items-center justify-between mb-3 gap-2">
+                                <h3 class="font-bold text-slate-900 text-base">📢 Info WA Grup</h3>
+                                <span class="text-xs font-semibold bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full">Broadcast</span>
+                            </div>
+
+                            <!-- Input Status & Keterangan -->
+                            <div class="space-y-3 mb-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">1. Pilih Status:</label>
+                                    <select id="waGrupStatus" onchange="updateTemplateWAGrup()" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white text-slate-800 focus:outline-none focus:border-blue-500">
+                                        <option value="gangguan">⚠️ Gangguan Jaringan (LOS)</option>
+                                        <option value="perbaikan">🛠️ Dalam Perbaikan</option>
+                                        <option value="normal">✅ Jaringan Normal</option>
+                                        <option value="bayar">💳 Waktunya Bayar WiFi</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">2. Area / Estimasi (Opsional):</label>
+                                    <input type="text" id="waGrupDetail" oninput="updateTemplateWAGrup()" placeholder="Contoh: Jalur Blok A putus" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white text-slate-800 focus:outline-none focus:border-blue-500">
+                                </div>
+                            </div>
+
+                            <!-- Pratinjau Pesan -->
+                            <div class="mb-3">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">3. Pratinjau Pesan:</label>
+                                <textarea id="waGrupPreview" rows="4" class="w-full p-2.5 border border-slate-300 rounded-xl text-xs leading-relaxed bg-slate-50 text-slate-800 focus:outline-none focus:border-blue-500"></textarea>
+                            </div>
+
+                            <!-- Tombol Aksi -->
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" onclick="kirimKeWAGrup()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 px-3 rounded-xl text-xs transition cursor-pointer">
+                                    📲 Kirim WA Grup
+                                </button>
+                                <button type="button" onclick="salinTeksWAGrup()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-semibold py-2 px-3 rounded-xl text-xs transition cursor-pointer">
+                                    📋 Salin Teks
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- KOLOM 3 (KANAN): Pembayaran WiFi Terakhir Masuk -->
+                        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
                             <div class="flex items-center justify-between mb-4">
-                                <h3 class="font-bold text-slate-900 text-base">Pembayaran WiFi Terakhir Masuk</h3>
+                                <h3 class="font-bold text-slate-900 text-base">Pembayaran Terakhir</h3>
                                 <button onclick="switchTab('riwayat')" class="text-xs font-semibold text-blue-600 hover:underline">Lihat Semua</button>
                             </div>
                             <div class="overflow-x-auto">
                                 <table class="w-full text-left border-collapse">
                                     <thead>
                                         <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
-                                            <th class="py-2.5 px-3">Pelanggan</th>
-                                            <th class="py-2.5 px-3">Periode</th>
-                                            <th class="py-2.5 px-3">Nominal</th>
-                                            <th class="py-2.5 px-3 text-right">Struk</th>
+                                            <th class="py-2 px-2">Pelanggan</th>
+                                            <th class="py-2 px-2">Periode</th>
+                                            <th class="py-2 px-2">Nominal</th>
+                                            <th class="py-2 px-2 text-right">Struk</th>
                                         </tr>
                                     </thead>
-                                    <tbody id="dash-recent-tx" class="divide-y divide-slate-100 text-sm">
+                                    <tbody id="dash-recent-tx" class="divide-y divide-slate-100 text-xs">
                                         <!-- Diisi JS -->
                                     </tbody>
                                 </table>
                             </div>
                         </div>
+
                     </div>
                 </section>
-
                 <!-- ==================== TAB 2: KASIR & TAGIHAN ==================== -->
                 <section id="tab-tagihan" class="tab-content hidden space-y-6">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -5831,5 +5872,82 @@ function buildReceiptWhatsAppText(tx) {
         </div>
     </div>
 </div>
+	<script>
+    function updateTemplateWAGrup() {
+        const statusEl = document.getElementById('waGrupStatus');
+        const detailEl = document.getElementById('waGrupDetail');
+        const previewEl = document.getElementById('waGrupPreview');
+        if (!statusEl || !previewEl) return;
+
+        const status = statusEl.value;
+        const detail = detailEl ? detailEl.value.trim() : '';
+        
+        const now = new Date();
+        const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+        const tanggal = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        let teks = '';
+
+        if (status === 'gangguan') {
+            teks = `⚠️ *INFO GANGGUAN JARINGAN LHOST.WIFI.ID*\n\n` +
+                   `Hallo Bapak/Ibu Pelanggan setia, kami informasikan bahwa saat ini layanan internet sedang mengalami gangguan:\n` +
+                   `• *Status:* Gangguan (Offline / LOS)\n` +
+                   `• *Waktu:* ${tanggal}, Pukul ${jam}\n` +
+                   `• *Kendala / Area:* ${detail || 'Gangguan jalur utama / dalam pengecekan tim teknis'}\n\n` +
+                   `Tim teknisi di lapangan sedang bekerja keras untuk memperbaikinya agar koneksi segera pulih secepatnya. Terima kasih sudah menunggu dengan sabar & mohon maaf atas ketidaknyamanannya. Kami akan segera memberi kabar terbaru begitu jaringan kembali normal!.`;
+        } 
+        else if (status === 'perbaikan') {
+            teks = `🛠️ *INFO PERBAIKAN (MAINTENANCE) LHOST.WIFI.ID*\n\n` +
+                   `Diberitahukan kepada seluruh pelanggan setia, bahwa sedang dilakukan pemeliharaan jaringan:\n` +
+                   `• *Status:* Dalam Perbaikan\n` +
+                   `• *Mulai Pukul:* ${jam}\n` +
+                   `• *Keterangan / Estimasi:* ${detail || 'Peningkatan kualitas jaringan & perapihan jalur'}\n\n` +
+                   `Selama proses ini koneksi internet mungkin terputus sementara. Terima kasih atas pengertiannya.`;
+        } 
+        else if (status === 'normal') {
+            teks = `✅ *INFO JARINGAN KEMBALI NORMAL - LHOST.WIFI.ID*\n\n` +
+                   `Hallo Bapak/Ibu Pelanggan Setia, kendala jaringan telah selesai ditangani:\n` +
+                   `• *Status:* Normal (Online)\n` +
+                   `• *Waktu Pulih:* ${jam}\n` +
+                   `• *Keterangan:* ${detail || 'Layanan internet sudah kembali normal dan stabil'}\n\n` +
+                   `Jika WiFi di rumah masih belum terkoneksi, silakan *restart (matikan selama 15 detik lalu nyalakan kembali)* modem/router WiFi Anda. Terima kasih banyak sudah sabar menunggu!.`;
+        } 
+        else if (status === 'bayar') {
+            teks = `💳 *PENGINGAT WAKTUNYA BAYAR TAGIHAN WIFI*\n\n` +
+                   `Hallo Bapak/Ibu Pelanggan Setia *LHOST.WIFI.ID*, kami mengingatkan bahwa sudah memasuki waktu pembayaran tagihan internet bulanan:\n` +
+                   `• *Status:* Waktunya Bayar\n` +
+                   `• *Tanggal Info:* ${tanggal}\n` +
+                   `• *Catatan:* ${detail || 'Mohon lakukan pembayaran sebelum tanggal jatuh tempo (Tgl 30) agar terhindar dari tunggakan/doble bulan otomatis sistem'}\n\n` +
+                   `Pembayaran dapat dilakukan melalui kasir toko atau transfer sesuai rekening terdaftar. Abaikan pesan ini jika sudah melunasi. Terima kasih atas kerja sama dan kepercayaan Anda. Semoga jaringan lancar selalu!.`;
+        }
+
+        previewEl.value = teks;
+    }
+
+    function kirimKeWAGrup() {
+        const previewEl = document.getElementById('waGrupPreview');
+        const teks = previewEl ? previewEl.value.trim() : '';
+        if (!teks) {
+            alert('Isi pesan tidak boleh kosong!');
+            return;
+        }
+        const url = `https://whatsapp.com{encodeURIComponent(teks)}`;
+        window.open(url, '_blank');
+    }
+
+    function salinTeksWAGrup() {
+        const previewEl = document.getElementById('waGrupPreview');
+        if (!previewEl) return;
+        previewEl.select();
+        previewEl.setSelectionRange(0, 99999);
+        navigator.clipboard.writeText(previewEl.value).then(() => {
+            alert('Teks info berhasil disalin! Silakan tempel di grup WhatsApp.');
+        }).catch(() => {
+            document.execCommand('copy');
+            alert('Teks info berhasil disalin!');
+        });
+    }
+
+    window.addEventListener('load', updateTemplateWAGrup);
+</script>
 </body>
 </html>
