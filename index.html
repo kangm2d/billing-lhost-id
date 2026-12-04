@@ -5925,29 +5925,51 @@ function buildReceiptWhatsAppText(tx) {
 
     function kirimKeWAGrup() {
         const previewEl = document.getElementById('waGrupPreview');
-        const teks = previewEl ? previewEl.value.trim() : '';
-        if (!teks) {
-            alert('Isi pesan tidak boleh kosong!');
+        if (!previewEl) {
+            alert('Error: Kotak pratinjau pesan tidak ditemukan!');
             return;
         }
-        const url = `https://whatsapp.com{encodeURIComponent(teks)}`;
-        window.open(url, '_blank');
+
+        // Jika kotak pratinjau masih kosong, isi otomatis terlebih dahulu
+        if (!previewEl.value.trim()) {
+            updateTemplateWAGrup();
+        }
+
+        const teks = previewEl.value.trim();
+        const encodedTeks = encodeURIComponent(teks);
+        
+        // Gunakan wa.me agar langsung membuka aplikasi WA di HP maupun WA Web di PC tanpa terblokir pop-up
+        const urlWA = `https://wa.me/{encodedTeks}`;
+        
+        // Buat link klik otomatis agar tidak diblokir browser HP
+        const a = document.createElement('a');
+        a.href = urlWA;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
     }
 
     function salinTeksWAGrup() {
         const previewEl = document.getElementById('waGrupPreview');
         if (!previewEl) return;
+        if (!previewEl.value.trim()) updateTemplateWAGrup();
+
         previewEl.select();
         previewEl.setSelectionRange(0, 99999);
-        navigator.clipboard.writeText(previewEl.value).then(() => {
-            alert('Teks info berhasil disalin! Silakan tempel di grup WhatsApp.');
-        }).catch(() => {
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(previewEl.value).then(() => {
+                alert('✅ Teks pesan berhasil disalin! Silakan tempel di WA Grup.');
+            });
+        } else {
             document.execCommand('copy');
-            alert('Teks info berhasil disalin!');
-        });
+            alert('✅ Teks pesan berhasil disalin! Silakan tempel di WA Grup.');
+        }
     }
 
-    window.addEventListener('load', updateTemplateWAGrup);
+    // Jalankan langsung saat skrip dimuat
+    setTimeout(updateTemplateWAGrup, 300);
 </script>
 </body>
 </html>
