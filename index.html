@@ -5899,8 +5899,8 @@ function buildReceiptWhatsAppText(tx) {
                    `Hallo Bapak/Ibu Pelanggan setia, kami informasikan bahwa saat ini layanan internet sedang mengalami gangguan:\n` +
                    `• *Status:* Gangguan (Offline / LOS)\n` +
                    `• *Waktu:* ${tanggal}, Pukul ${jam}\n` +
-                   `• *Kendala / Area:* ${detail || 'Gangguan jalur utama / dalam pengecekan tim teknis'}\n\n` +
-                   `Tim teknisi di lapangan sedang bekerja keras untuk memperbaikinya agar koneksi segera pulih secepatnya. Terima kasih sudah menunggu dengan sabar & mohon maaf atas ketidaknyamanannya. Kami akan segera memberi kabar terbaru begitu jaringan kembali normal!.`;
+                   `• *Kendala / Area:* ${detail || 'Gangguan jalur utama / dalam pengecekan tim teknisi'}\n\n` +
+                   `Tim di lapangan sedang bekerja keras untuk memperbaiki agar koneksi segera pulih. Terima kasih sudah menunggu dengan sabar & mohon maaf atas ketidaknyamanannya!.`;
         } 
         else if (status === 'perbaikan') {
             teks = `🛠️ *INFO PERBAIKAN (MAINTENANCE) LHOST.WIFI.ID*\n\n` +
@@ -5923,7 +5923,7 @@ function buildReceiptWhatsAppText(tx) {
                    `Hallo Bapak/Ibu Pelanggan Setia *LHOST.WIFI.ID*, kami mengingatkan bahwa sudah memasuki waktu pembayaran tagihan internet bulanan:\n` +
                    `• *Status:* Waktunya Bayar\n` +
                    `• *Tanggal Info:* ${tanggal}\n` +
-                   `• *Catatan:* ${detail || 'Mohon lakukan pembayaran sebelum tanggal jatuh tempo (Tgl 30) agar terhindar dari tunggakan/doble bulan otomatis sistem'}\n\n` +
+                   `• *Catatan:* ${detail || 'Mohon lakukan pembayaran sebelum tanggal jatuh tempo ( Tgl 30 ) agar terhindar dari tunggakan/doble bulan berjalan'}\n\n` +
                    `Pembayaran dapat dilakukan melalui kasir toko atau transfer sesuai rekening terdaftar. Abaikan pesan ini jika sudah melunasi. Terima kasih atas kerja sama dan kepercayaan Anda. Semoga jaringan lancar selalu!.`;
         }
 
