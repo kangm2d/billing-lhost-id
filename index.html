@@ -5881,10 +5881,17 @@ function buildReceiptWhatsAppText(tx) {
 
         const status = statusEl.value;
         const detail = detailEl ? detailEl.value.trim() : '';
-        
+
         const now = new Date();
-        const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
-        const tanggal = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        const jam = now
+            .toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+            .replace('.', ':') + ' WIB';
+        const tanggal = now.toLocaleDateString('id-ID', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+        });
+
         let teks = '';
 
         if (status === 'gangguan') {
@@ -5925,51 +5932,45 @@ function buildReceiptWhatsAppText(tx) {
 
     function kirimKeWAGrup() {
         const previewEl = document.getElementById('waGrupPreview');
-        if (!previewEl) {
-            alert('Error: Kotak pratinjau pesan tidak ditemukan!');
+        const teks = previewEl ? previewEl.value.trim() : '';
+        if (!teks) {
+            alert('Isi pesan tidak boleh kosong!');
             return;
         }
 
-        // Jika kotak pratinjau masih kosong, isi otomatis terlebih dahulu
-        if (!previewEl.value.trim()) {
-            updateTemplateWAGrup();
-        }
-
-        const teks = previewEl.value.trim();
-        const encodedTeks = encodeURIComponent(teks);
-        
-        // Gunakan wa.me agar langsung membuka aplikasi WA di HP maupun WA Web di PC tanpa terblokir pop-up
-        const urlWA = `https://wa.me/{encodedTeks}`;
-        
-        // Buat link klik otomatis agar tidak diblokir browser HP
-        const a = document.createElement('a');
-        a.href = urlWA;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
+        const url = `https://wa.me/?text=${encodeURIComponent(teks)}`;
+        window.open(url, '_blank', 'noopener,noreferrer');
     }
 
     function salinTeksWAGrup() {
         const previewEl = document.getElementById('waGrupPreview');
         if (!previewEl) return;
-        if (!previewEl.value.trim()) updateTemplateWAGrup();
 
-        previewEl.select();
-        previewEl.setSelectionRange(0, 99999);
         if (navigator.clipboard && window.isSecureContext) {
-            navigator.clipboard.writeText(previewEl.value).then(() => {
-                alert('✅ Teks pesan berhasil disalin! Silakan tempel di WA Grup.');
-            });
+            navigator.clipboard.writeText(previewEl.value)
+                .then(() => {
+                    alert('Teks info berhasil disalin! Silakan tempel di grup WhatsApp.');
+                })
+                .catch(() => {
+                    salinFallback(previewEl);
+                });
         } else {
-            document.execCommand('copy');
-            alert('✅ Teks pesan berhasil disalin! Silakan tempel di WA Grup.');
+            salinFallback(previewEl);
         }
     }
 
-    // Jalankan langsung saat skrip dimuat
-    setTimeout(updateTemplateWAGrup, 300);
+    function salinFallback(previewEl) {
+        previewEl.select();
+        previewEl.setSelectionRange(0, previewEl.value.length);
+        try {
+            document.execCommand('copy');
+            alert('Teks info berhasil disalin! Silakan tempel di grup WhatsApp.');
+        } catch (err) {
+            alert('Gagal menyalin otomatis. Silakan salin teks secara manual.');
+        }
+    }
+
+    window.addEventListener('DOMContentLoaded', updateTemplateWAGrup);
 </script>
 </body>
 </html>
