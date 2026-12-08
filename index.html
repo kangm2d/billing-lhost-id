@@ -228,7 +228,7 @@
                     <i data-lucide="log-out" class="w-4 h-4"></i> Keluar / Ganti Akun
                 </button>
                 <div class="text-xs text-slate-400">
-                    <p class="font-semibold text-slate-300" id="sidebar-active-user">Login: Admin</p>
+                    <p class="font-semibold text-slate-300" id="sidebar-active-user">Login : Admin</p>
                     <p class="mt-0.5">Sistem Penyimpanan Offline & Online.</p>
                 </div>
             </div>
@@ -562,13 +562,13 @@
                             </select>
                         </div>
                         <div>
-                            <select id="bill-filter-zone" onchange="renderBills()" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"><option value="ALL">Semua Wilayah</option></select></div><div><select id="bill-filter-status" onchange="renderBills()" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                            <select id="bill-filter-zone" onchange="renderBills()" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"><option value="ALL">Semua Wilayah</option></select></div><div class="sm:col-span-2 flex items-center gap-2"><select id="bill-filter-status" onchange="renderBills()" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
                                 <option value="ALL">Semua Status</option>
                                 <option value="BELUM BAYAR">Belum Bayar</option>
                                 <option value="CICILAN">Cicilan</option>
                                 <option value="TELAT">Telat Bayar (Tunggakan Lama)</option>
                                 <option value="LUNAS">Lunas</option>
-                            </select>
+                            </select><span id="bill-count-badge" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold whitespace-nowrap" title="Jumlah pelanggan & tagihan sesuai filter"><i data-lucide="users" class="w-4 h-4"></i><span id="bill-count-num">0 Pelanggan</span></span>
                         </div>
                     </div>
 
@@ -643,11 +643,11 @@
                             <input type="text" id="cust-search" oninput="renderCustomers()" placeholder="Cari nama, alamat/blok, atau nomor WA..." class="w-full pl-10 pr-4 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none">
                         </div>
                         <div>
-                            <select id="cust-filter-zone" onchange="renderCustomers()" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"><option value="ALL">Semua Wilayah</option></select></div><div><select id="cust-filter-status" onchange="renderCustomers()" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                                <option value="ALL">Semua Status (Aktif/Nonaktif)</option>
+                              <select id="cust-filter-zone" onchange="renderCustomers()" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none"><option value="ALL">Semua Wilayah</option></select></div><div class="flex items-center gap-2"><select id="cust-filter-status" onchange="renderCustomers()" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                <option value="ALL">Semua Status</option>
                                 <option value="AKTIF">Aktif</option>
                                 <option value="NONAKTIF">Nonaktif</option>
-                            </select>
+                            </select><span id="cust-count-badge" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600 text-white text-sm font-bold whitespace-nowrap" title="Jumlah pelanggan sesuai filter"><i data-lucide="users" class="w-4 h-4"></i><span id="cust-count-num">0 Pelanggan</span></span>
                         </div>
                     </div>
 
@@ -2229,10 +2229,10 @@
                 zones: [{ id: 1, name: 'Pengok' },{ id: 2, name: 'Gurdo' },{ id: 3, name: 'Gading' },{ id: 4, name: 'Galeh' }],
                 cashiers: [
                     { username: 'kasir', pass: '4646', name: 'Kasir Pusat', zoneIds: [1, 2, 3, 4], allZones: true },
-                    { username: 'kasir1', pass: '1122', name: 'Kasir Pengok', zoneIds: [1] },
-                    { username: 'kasir2', pass: '2233', name: 'Kasir Gurdo', zoneIds: [2] },
-                    { username: 'kasir3', pass: '3344', name: 'Kasir Gading', zoneIds: [3] },
-                    { username: 'kasir4', pass: '4455', name: 'Kasir Galeh', zoneIds: [4] }
+                    { username: 'kasir1', pass: '1122', name: 'Kasir 1', zoneIds: [1] },
+                    { username: 'kasir2', pass: '2233', name: 'Kasir 2', zoneIds: [2] },
+                    { username: 'kasir3', pass: '3344', name: 'Kasir 3', zoneIds: [3] },
+                    { username: 'kasir4', pass: '4455', name: 'Kasir 4', zoneIds: [4] }
                 ],
                 kasirEnabled: true,
                 requireLogin: true,
@@ -2299,7 +2299,7 @@
             if (!db.settings) db.settings = {};
             if (!Array.isArray(db.settings.zones) || !db.settings.zones.length) { db.settings.zones = [{ id: 1, name: 'Pengok' },{ id: 2, name: 'Gurdo' },{ id: 3, name: 'Gading' },{ id: 4, name: 'Galeh' }]; }
             if (!Array.isArray(db.settings.cashiers) || !db.settings.cashiers.length) {
-                db.settings.cashiers = (db.settings.kasirUser && db.settings.kasirPass) ? [{ username: db.settings.kasirUser, pass: db.settings.kasirPass, name: 'Kasir (' + db.settings.kasirUser + ')', zoneIds: db.settings.zones.map(z=>z.id) }] : [{ username: 'kasir1', pass: '1122', name: 'Kasir Pengok', zoneIds: [1] }, { username: 'kasir2', pass: '2233', name: 'Kasir Gurdo', zoneIds: [2] }, { username: 'kasir3', pass: '3344', name: 'Kasir Gading', zoneIds: [3] }, { username: 'kasir4', pass: '4455', name: 'Kasir Galeh', zoneIds: [4] }];
+                db.settings.cashiers = (db.settings.kasirUser && db.settings.kasirPass) ? [{ username: db.settings.kasirUser, pass: db.settings.kasirPass, name: 'Kasir (' + db.settings.kasirUser + ')', zoneIds: db.settings.zones.map(z=>z.id) }] : [{ username: 'kasir1', pass: '1122', name: 'Kasir 1', zoneIds: [1] }, { username: 'kasir2', pass: '2233', name: 'Kasir 2', zoneIds: [2] }, { username: 'kasir3', pass: '3344', name: 'Kasir 3', zoneIds: [3] }, { username: 'kasir4', pass: '4455', name: 'Kasir 4', zoneIds: [4] }];
             }
         }
         function getZones() { ensureZonaDefaults(); return db.settings.zones; }
@@ -2601,7 +2601,7 @@
                     roleBadge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-600/30 text-amber-300 border border-amber-500/30';
                 }
                 if (mobileRoleLabel) mobileRoleLabel.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Kasir Loket';
-                if (activeUserLabel) { const zn = currentCashier ? currentCashier.zoneIds.map(zoneNameById).join(', ') : ''; activeUserLabel.textContent = 'Login: ' + (currentCashier ? currentCashier.name : (db.settings.kasirUser || 'kasir')) + ' (Kasir)' + (zn ? ' - Wilayah: ' + zn : ''); }
+                if (activeUserLabel) { const zn = currentCashier ? currentCashier.zoneIds.map(zoneNameById).join(', ') : ''; activeUserLabel.textContent = 'Login : ' + (currentCashier ? currentCashier.name : (db.settings.kasirUser || 'kasir')) + ' (Kasir)' + (zn ? ' - Wilayah : ' + zn : ''); }
             } else {
                 adminOnlyNavs.forEach(el => el.style.display = '');
                 adminOnlyBtns.forEach(el => el.style.display = '');
@@ -2641,7 +2641,7 @@
                 document.getElementById('login-error-box').classList.add('hidden');
                 checkAdminAuthOnStartup();
                 switchTab('tagihan');
-                showToast('Login sebagai ' + currentCashier.name + ' - Zona: ' + currentCashier.zoneIds.map(zoneNameById).join(', '), 'info');
+                showToast('Login sebagai ' + currentCashier.name + ' - Wilayah : ' + currentCashier.zoneIds.map(zoneNameById).join(', '), 'info');
             } else if (kasirEnabled && inputUser === validKasirUser && inputPass === validKasirPass) {
                 currentUserRole = 'USER';
                 sessionStorage.setItem(SESSION_AUTH_KEY, 'true');
@@ -3255,7 +3255,7 @@ function copyAllReminder25List() {
             const today = getTodayDateStr();
             const daysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0,10); };
             return [...db.transactions].filter(tx => {
-                if (currentUserRole === 'USER' && currentCashier && !currentCashier.allZones) { const mine = (tx.cashierUsername && tx.cashierUsername === currentCashier.username) || (tx.cashierName === currentCashier.name); if (!mine) return false; }
+                if (currentUserRole === 'USER' && currentCashier) { const mine = (tx.cashierUsername && tx.cashierUsername === currentCashier.username) || (tx.cashierName === currentCashier.name); if (!mine) return false; }
                 if (kasirF !== 'ALL' && tx.cashierUsername !== kasirF && tx.cashierName !== kasirF) return false;
                 const zname = tx.zoneName || (function(){ const c=db.customers.find(x=>x.id===tx.customerId); return c ? zoneNameById(c.zoneId) : 'Belum Ada Wilayah'; })();
                 if (zonaF !== 'ALL' && zname !== zonaF) return false;
@@ -3270,7 +3270,7 @@ function copyAllReminder25List() {
             ensureZonaDefaults();
             const kf = document.getElementById('rekap-filter-kasir'); if (kf && kf.options.length <= 1) kf.innerHTML = '<option value="ALL">Semua Kasir</option>' + getCashiers().map(c=>'<option value="'+c.username+'">'+escapeHtml(c.name)+' ('+escapeHtml(c.username)+')</option>').join('');
             const zf = document.getElementById('rekap-filter-zona'); if (zf && zf.options.length <= 1) zf.innerHTML = '<option value="ALL">Semua Wilayah</option>' + getZones().map(z=>'<option value="'+escapeHtml(z.name)+'">'+escapeHtml(z.name)+'</option>').join('');
-            if (currentUserRole === 'USER' && currentCashier && !currentCashier.allZones) { const w=document.getElementById('rekapkas-filters'); if (w) w.style.display='none'; const s=document.getElementById('rekapkas-subtitle'); if (s) s.textContent='Mode Kasir: '+currentCashier.name+' - Hanya rekap Anda sendiri, Wilayah: '+currentCashier.zoneIds.map(zoneNameById).join(', '); } else { const w=document.getElementById('rekapkas-filters'); if (w) w.style.display=''; }
+            if (currentUserRole === 'USER' && currentCashier) { const w=document.getElementById('rekapkas-filters'); if (w) w.style.display='none'; const s=document.getElementById('rekapkas-subtitle'); if (s) s.textContent='Mode Kasir: '+currentCashier.name+' - Hanya rekap Anda sendiri, Wilayah : '+currentCashier.zoneIds.map(zoneNameById).join(', '); } else { const w=document.getElementById('rekapkas-filters'); if (w) w.style.display=''; }
             const list = getRekapKasFiltered().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
             const total = list.reduce((s,x)=>s+Number(x.amountPaid||0),0);
             const tunai = list.filter(x=>(x.method||'').toLowerCase().includes('tunai')).reduce((s,x)=>s+Number(x.amountPaid||0),0);
@@ -3284,7 +3284,52 @@ function copyAllReminder25List() {
             try { lucide.createIcons(); } catch(e){}
         }
         function copyRekapKas() { const list=getRekapKasFiltered(); const total=list.reduce((s,x)=>s+Number(x.amountPaid||0),0); const text='REKAP KAS KASIR - '+(db.settings.bizName||'LHOST.WIFI.ID')+'\nKasir: '+(currentUserRole==='USER'&&currentCashier?currentCashier.name:'Semua Kasir')+'\nTotal Transaksi: '+list.length+'\nTotal: '+formatRupiah(total)+'\n\n'+list.map(tx=>formatDateIndo(tx.date)+' | '+(tx.customerName||'-')+' | '+(tx.cashierName||'-')+' | '+(tx.zoneName||'-')+' | '+(tx.method||'-')+' | '+formatRupiah(tx.amountPaid)).join('\n'); if (navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(()=>showToast('Rekap berhasil disalin!','success')).catch(()=>fallbackCopyText(text)); else fallbackCopyText(text); }
-        function printRekapKasPDF() { const list=getRekapKasFiltered().sort((a,b)=>(b.date||'').localeCompare(a.date||'')); if (!list.length) return showToast('Tidak ada data rekap untuk dicetak.','info'); const total=list.reduce((s,x)=>s+Number(x.amountPaid||0),0); const rows=list.map((tx,i)=>'<tr><td style="text-align:center">'+(i+1)+'</td><td>'+formatDateIndo(tx.date)+'</td><td>'+escapeHtml(tx.customerName||'-')+'</td><td>'+escapeHtml(tx.cashierName||'-')+'</td><td>'+escapeHtml(tx.zoneName||'-')+'</td><td>'+escapeHtml(tx.method||'-')+'</td><td style="text-align:right">'+formatRupiah(tx.amountPaid)+'</td></tr>').join(''); const area=document.getElementById('print-area'); if (!area) return showToast('Area cetak tidak ditemukan.','error'); area.innerHTML='<div class="cashbook-print-a4"><div style="border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:12px"><div style="font-size:16px;font-weight:800">REKAP KAS KASIR</div><div style="font-size:13px;font-weight:700">'+escapeHtml(db.settings.bizName||'LHOST.WIFI.ID')+'</div><div style="font-size:11px">Kasir: '+(currentUserRole==='USER'&&currentCashier?escapeHtml(currentCashier.name):'Semua Kasir')+' | Total Transaksi: '+list.length+' | Total: '+formatRupiah(total)+'</div></div><table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr><th>No</th><th>Tanggal</th><th>Pelanggan</th><th>Kasir</th><th>Wilayah</th><th>Metode</th><th style="text-align:right">Jumlah</th></tr></thead><tbody>'+rows+'</tbody></table><div style="margin-top:16px;display:flex;justify-content:space-between;font-size:11px"><span>Dicetak: '+new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'})+'</span><span>Disetujui,<br><br><br>(________________)</span></div></div>'; const opt={margin:10,filename:'rekap-kas-kasir.pdf',image:{type:'jpeg',quality:0.98},html2canvas:{scale:2},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}; if (window.html2pdf) html2pdf().set(opt).from(area).save().then(()=>showToast('PDF Rekap Kas berhasil diunduh.','success')); else window.print(); }
+        function printRekapKasPDF() {
+            const list = getRekapKasFiltered().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+            if (!list.length) return showToast('Tidak ada data rekap untuk dicetak. Ubah filter periode / bulan, atau catat pembayaran dulu.','info');
+            if (!window.jspdf || !window.jspdf.jsPDF) { showToast('Library PDF belum termuat, coba refresh halaman.','error'); return; }
+            const total = list.reduce((s,x)=>s+Number(x.amountPaid||0),0);
+            const doc = new window.jspdf.jsPDF({ unit:'mm', format:'a4', orientation:'portrait' });
+            const pageW = 210, marginL = 10, marginR = 10;
+            const short = (s, n) => { s = String(s==null?'':s); return s.length > n ? s.slice(0, n-1) + '.' : s; };
+            const drawHeader = () => {
+                doc.setFont('helvetica','bold'); doc.setFontSize(15);
+                doc.text('REKAP KAS KASIR', marginL, 14);
+                doc.setFontSize(11);
+                doc.text(short(db.settings.bizName || 'LHOST.WIFI.ID', 45), marginL, 20);
+                doc.setFont('helvetica','normal'); doc.setFontSize(9);
+                doc.text('Kasir : ' + (currentUserRole==='USER' && currentCashier ? short(currentCashier.name, 30) : 'Semua Kasir') + '  |  Total Transaksi : ' + list.length + '  |  Total : ' + formatRupiah(total), marginL, 25);
+                doc.setDrawColor(0,0,0); doc.setLineWidth(0.5); doc.line(marginL, 27, pageW - marginR, 27);
+                doc.setFont('helvetica','bold'); doc.setFontSize(8.5);
+                [['No',0],['Tanggal',10],['Pelanggan',38],['Kasir',93],['Wilayah',128],['Metode',153],['Jumlah',168]].forEach(c => doc.text(c[0], marginL + c[1], 32));
+                doc.setLineWidth(0.3); doc.line(marginL, 34, pageW - marginR, 34);
+                doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
+                return 39;
+            };
+            let y = drawHeader(), pageNo = 1;
+            list.forEach((tx, i) => {
+                if (y > 275) { doc.setFontSize(8); doc.text('Halaman ' + pageNo, pageW - marginR - 18, 288); doc.addPage(); pageNo++; y = drawHeader(); }
+                const zona = tx.zoneName || zoneNameById((db.customers.find(c=>c.id===tx.customerId)||{}).zoneId) || '-';
+                doc.text(String(i+1), marginL, y);
+                doc.text(short(formatDateIndo(tx.date), 12), marginL + 10, y);
+                doc.text(short(tx.customerName || '-', 26), marginL + 38, y);
+                doc.text(short(tx.cashierName || '-', 16), marginL + 93, y);
+                doc.text(short(zona, 11), marginL + 128, y);
+                doc.text(short(tx.method || '-', 8), marginL + 153, y);
+                doc.text(formatRupiah(tx.amountPaid), marginL + 168, y);
+                y += 5.5;
+            });
+            doc.setLineWidth(0.3); doc.line(marginL, y, pageW - marginR, y); y += 6;
+            doc.setFont('helvetica','bold'); doc.setFontSize(10);
+            doc.text('TOTAL: ' + formatRupiah(total), marginL, y); y += 10;
+            doc.setFont('helvetica','normal'); doc.setFontSize(9);
+            doc.text('Dicetak: ' + new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}), marginL, y);
+            doc.text('Disetujui,', pageW - marginR - 30, y); y += 12;
+            doc.text('(________________)', pageW - marginR - 32, y);
+            doc.setFontSize(8); doc.text('Halaman ' + pageNo, pageW - marginR - 18, 288);
+            doc.save('rekap-kas-kasir.pdf');
+            showToast('PDF Rekap Kas berhasil diunduh.','success');
+        }
 
         function renderCashbook() {
             const search = (document.getElementById('cb-search') ? document.getElementById('cb-search').value : '').toLowerCase();
@@ -3746,7 +3791,7 @@ function printCashbookPDF() {
             if (zoneSel) { if (isLockedCashier) { const own = getZones().filter(z => cashierZoneIds().includes(Number(z.id))); zoneSel.innerHTML = own.map(z => '<option value="' + z.id + '">' + escapeHtml(z.name) + '</option>').join(''); zoneSel.value = String(own[0] ? own[0].id : ''); } else if (zoneSel.options.length <= 1) { zoneSel.innerHTML = '<option value="ALL">Semua Wilayah</option>' + getZones().map(z => '<option value="' + z.id + '">' + escapeHtml(z.name) + '</option>').join(''); } zoneSel.disabled = !!isLockedCashier; }
             const zoneFilter = isLockedCashier ? String(cashierZoneIds()[0] || '') : (zoneSel ? zoneSel.value : 'ALL');
             const sub = document.getElementById('tagihan-subtitle');
-            if (sub && currentUserRole === 'USER' && currentCashier) sub.textContent = currentCashier.allZones ? 'Mode Kasir Pusat: ' + currentCashier.name + ' - Bisa akses SEMUA Wilayah. Data Pelanggan & Buku Kas Umum disembunyikan.' : 'Mode Kasir: ' + currentCashier.name + ' - Khusus Wilayah: ' + currentCashier.zoneIds.map(zoneNameById).join(', ') + '-tidak bisa melihat Wilayah lain. ( Data Pelanggan & Buku Kas Umum disembunyikan )';
+            if (sub && currentUserRole === 'USER' && currentCashier) sub.textContent = currentCashier.allZones ? 'Mode Kasir Pusat : ' + currentCashier.name + ' - Bisa akses SEMUA Wilayah. Data Pelanggan & Buku Kas Umum disembunyikan.' : 'Mode Kasir : ' + currentCashier.name + ' - Khusus Wilayah : ' + currentCashier.zoneIds.map(zoneNameById).join(', ') + ', tidak bisa melihat Wilayah lain. ( Data Pelanggan & Buku Kas Umum disembunyikan )';
             const search = document.getElementById('bill-search').value.toLowerCase();
             const periodFilter = document.getElementById('bill-filter-period').value;
             const statusFilter = document.getElementById('bill-filter-status').value;
@@ -3768,6 +3813,11 @@ function printCashbookPDF() {
                 return matchSearch && matchPeriod && matchStatus;
             }).sort((a, b) => b.period.localeCompare(a.period));
 
+             const baseForBillCount = db.bills.filter(b => { const c2 = db.customers.find(c => c.id === b.customerId) || { name:'', address:'', phone:'' }; const mS = c2.name.toLowerCase().includes(search) || c2.address.toLowerCase().includes(search) || c2.phone.toLowerCase().includes(search); const mP = periodFilter === 'ALL' || b.period === periodFilter; if (currentUserRole === 'USER' && currentCashier && !customerVisibleForCashier(c2)) return false; if (zoneFilter !== 'ALL' && String(c2.zoneId) !== String(zoneFilter)) return false; return mS && mP; });
+            const cntCust = new Set(filtered.map(b => b.customerId)).size;
+            const billBadge = document.getElementById('bill-count-num'); if (billBadge) billBadge.textContent = cntCust + ' Pelanggan | ' + filtered.length + ' Tagihan';
+            const stB = document.getElementById('bill-filter-status'); if (stB) { const curB = stB.value; const cAll = baseForBillCount.length, cBelum = baseForBillCount.filter(b => b.status === 'BELUM BAYAR').length, cCicil = baseForBillCount.filter(b => b.status === 'CICILAN').length, cTelat = baseForBillCount.filter(b => isBillOverdue(b)).length, cLunas = baseForBillCount.filter(b => b.status === 'LUNAS').length; stB.innerHTML = '<option value="ALL">Semua Status (' + cAll + ')</option><option value="BELUM BAYAR">Belum Bayar (' + cBelum + ')</option><option value="CICILAN">Cicilan (' + cCicil + ')</option><option value="TELAT">Telat Bayar (' + cTelat + ')</option><option value="LUNAS">Lunas (' + cLunas + ')</option>'; stB.value = curB; }
+            try { if (window.lucide && lucide.createIcons) lucide.createIcons(); } catch(e){}
             const tbody = document.getElementById('bills-table-body');
             if (filtered.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">Tidak ada data tagihan ditemukan untuk filter ini.</td></tr>';
@@ -4431,7 +4481,11 @@ function printCashbookPDF() {
                 if (zoneFilterC !== 'ALL' && String(c.zoneId) !== String(zoneFilterC)) return false;
                 return matchSearch && matchStatus;
             });
-
+            const baseForCount = db.customers.filter(c => { const mS = c.name.toLowerCase().includes(search) || c.address.toLowerCase().includes(search) || c.phone.toLowerCase().includes(search); const mZ = zoneFilterC === 'ALL' || String(c.zoneId) === String(zoneFilterC); return mS && mZ; });
+            const cntAll = baseForCount.length, cntAktif = baseForCount.filter(c => c.status === 'AKTIF').length, cntNon = baseForCount.filter(c => c.status === 'NONAKTIF').length;
+            const badgeNum = document.getElementById('cust-count-num'); if (badgeNum) badgeNum.textContent = filtered.length + ' Pelanggan';
+            const stSel = document.getElementById('cust-filter-status'); if (stSel) { const cur = stSel.value; stSel.innerHTML = '<option value="ALL">Semua Status (' + cntAll + ')</option><option value="AKTIF">Aktif (' + cntAktif + ')</option><option value="NONAKTIF">Nonaktif (' + cntNon + ')</option>'; stSel.value = cur; }
+            try { if (window.lucide && lucide.createIcons) lucide.createIcons(); } catch(e){}
             const tbody = document.getElementById('customers-table-body');
             if (filtered.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada data pelanggan yang sesuai.</td></tr>';
