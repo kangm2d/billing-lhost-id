@@ -1020,11 +1020,9 @@
 
                 <!-- ==================== TAB 7: PENGATURAN & BACKUP ==================== -->
                 <section id="tab-pengaturan" class="tab-content hidden space-y-6">
-                    <div class="bg-white p-5 rounded-2xl border border-violet-200 shadow-sm space-y-4"><div><h3 class="font-bold">Multi Kasir per Wilayah</h3><p class="text-sm text-slate-500">Kelola Wilayah & akun kasir. | Kasir login dengan Username + PIN di halaman login yang sama.</p></div><div class="grid md:grid-cols-2 gap-4"><div class="border rounded-xl p-4 space-y-2"><button type="button" onclick="toggleZonaKasirDropdown('zona-dropdown','zona-arrow')" class="w-full flex items-center justify-between px-3 py-2 text-sm font-bold border rounded-xl bg-white hover:bg-slate-50 transition"><span>Daftar Wilayah</span><span id="zona-arrow" class="text-base leading-none">▾</span></button><div id="zona-dropdown" class="hidden space-y-1.5"><div id="zona-list" class="space-y-1.5 text-sm"></div></div><div class="flex gap-2"><input id="new-zone-name" placeholder="Nama wilayah baru" class="flex-1 px-3 py-2 text-sm border rounded-xl"><button onclick="addZone()" class="px-3 py-2 bg-violet-600 text-white text-xs font-bold rounded-xl">+ Zona Wil</button></div></div><div class="border rounded-xl p-4 space-y-2"><button type="button" onclick="toggleZonaKasirDropdown('kasir-dropdown','kasir-arrow')" class="w-full flex items-center justify-between px-3 py-2 text-sm font-bold border rounded-xl bg-white hover:bg-slate-50 transition"><span>Daftar Kasir per Wilayah</span><span id="kasir-arrow" class="text-base leading-none">▾</span></button><div id="kasir-dropdown" class="hidden space-y-1.5"><div id="kasir-list" class="space-y-1.5 text-sm"></div></div><div class="grid grid-cols-2 gap-2"><input id="new-kasir-name" placeholder="Nama kasir" class="px-3 py-2 text-sm border rounded-xl"><input id="new-kasir-user" placeholder="Username" class="px-3 py-2 text-sm border rounded-xl"><input id="new-kasir-pin" placeholder="PIN" class="px-3 py-2 text-sm border rounded-xl"><select id="new-kasir-zone" class="px-3 py-2 text-sm border rounded-xl bg-white"></select></div><button onclick="addCashier()" class="px-3 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl">+ Tambah Kasir</button><p class="text-[11px] text-slate-500">Tambahkan akun kasir disini.</p></div></div></div>
-
-                    <div>
+				<div>
                         <h2 class="text-2xl font-bold text-slate-900">Pengaturan Usaha, Struk & Backup Data</h2>
-                        <p class="text-sm text-slate-500">Sesuaikan identitas usaha RT/RW Net pada struk thermal dan cadangkan database lokal Anda.</p>
+                        <p class="text-sm text-slate-500">Sesuaikan identitas usaha pada struk thermal dan cadangkan database lokal Anda.</p>
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -1067,6 +1065,40 @@
                                 <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm py-2.5 px-6 rounded-xl shadow-sm transition">
                                     Simpan Pengaturan Usaha
                                 </button>
+								
+                        <!-- Riwayat Arsip Backup Otomatis -->
+                        <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                                <div>
+                                    <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                                        <i data-lucide="archive" class="w-5 h-5 text-indigo-600"></i> Riwayat Backup Otomatis
+                                    </h3>
+                                    <p class="text-xs text-slate-500 mt-0.5">Daftar arsip cadangan otomatis yang tersimpan di perangkat lokal setiap akhir bulan.</p>
+                                </div>
+                                <button onclick="runManualAutoBackup()" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold rounded-xl transition">
+                                    Simpan Backup
+                                </button>
+                            </div>
+
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="bg-slate-50 border-b border-slate-200 font-bold text-slate-600 uppercase">
+                                            <th class="py-3 px-4">Waktu</th>
+                                            <th class="py-3 px-4">Keterangan</th>
+                                            <th class="py-3 px-4">Data</th>
+                                            <th class="py-3 px-4 text-right">Aksi Unduh</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="auto-backup-list-body" class="divide-y divide-slate-100">
+                                        <tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada backup otomatis.</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                <button onclick="exportBackupJSON()" class="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm py-3 px-4 rounded-xl shadow-sm transition">
+                                    <i data-lucide="download" class="w-4 h-4"></i> Download File Backup (.JSON)
+                                </button>
                             </form>
                         </div>
 
@@ -1104,10 +1136,6 @@
                     <button type="button" onclick="checkDeviceLock()" class="w-full py-2 bg-white border border-amber-300 text-amber-800 font-bold text-xs rounded-xl hover:bg-amber-100 transition">Muat Ulang Daftar Perangkat</button>
                     <button type="button" onclick="restoreFromBackupStorage()" class="w-full py-2 bg-white border border-blue-300 text-blue-700 font-bold text-xs rounded-xl hover:bg-blue-100 transition">Pulihkan dari Penyimpanan 2</button>
                 </div>
-                <button onclick="exportBackupJSON()" class="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm py-3 px-4 rounded-xl shadow-sm transition">
-                                    <i data-lucide="download" class="w-4 h-4"></i> Download File Backup (.JSON)
-                                </button>
-                                
                                 <input type="file" id="import-backup-file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
                                 <button onclick="document.getElementById('import-backup-file').click()" class="w-full flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm py-3 px-4 rounded-xl shadow-sm transition">
                                     <i data-lucide="upload" class="w-4 h-4"></i> Pulihkan Data (Restore .JSON)
@@ -1143,7 +1171,7 @@
                                     <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                                         <i data-lucide="folder-sync" class="w-4 h-4 text-emerald-600"></i> 2. Folder Backup Bersama
                                     </span>
-                                    <p class="text-[11px] text-slate-600 leading-snug">Simpan file <code class="bg-white px-1 rounded border">kasir-wifi.html</code> di folder sharing Windows (Network Share) agar bisa diakses bersama.</p>
+                                    <p class="text-[11px] text-slate-600 leading-snug">Simpan file <code class="bg-white px-1 rounded border">kangm2d.github.io/billing-lhost-id/</code> di folder sharing Windows (Network Share) agar bisa diakses bersama.</p>
                                 </div>
 
                                 <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
@@ -1157,42 +1185,11 @@
                             <div class="bg-blue-50/60 p-4 rounded-xl border border-blue-100 flex flex-col sm:flex-row items-center justify-between gap-3">
                                 <div class="text-xs text-slate-700 space-y-1">
                                     <p class="font-bold text-blue-900">Panduan Akses Satu Jaringan (LAN):</p>
-                                    <p>Pastikan PC & HP terhubung ke router WiFi yang sama. Di HP Android, buka Chrome dan ketik alamat IP lokal PC (contoh: <code class="bg-white px-1.5 py-0.5 rounded font-mono font-bold text-blue-700 border">http://192.168.1.100:8000/kasir-wifi.html</code>).</p>
+                                    <p>Pastikan PC & HP terhubung ke router WiFi yang sama. Di HP Android, buka Chrome dan ketik alamat IP lokal PC (contoh: <code class="bg-white px-1.5 py-0.5 rounded font-mono font-bold text-blue-700 border">https://kangm2d.github.io/billing-lhost-id/</code>).</p>
                                 </div>
                                 <button onclick="copyLanInstructions()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-xs shrink-0 transition flex items-center gap-1.5">
                                     <i data-lucide="copy" class="w-4 h-4"></i> Salin Panduan
                                 </button>
-                            </div>
-                        </div>
-
-                        <!-- Riwayat Arsip Backup Otomatis -->
-                        <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                                <div>
-                                    <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
-                                        <i data-lucide="archive" class="w-5 h-5 text-indigo-600"></i> Riwayat Arsip Backup Otomatis Tanggal 30
-                                    </h3>
-                                    <p class="text-xs text-slate-500 mt-0.5">Daftar arsip cadangan otomatis yang tersimpan di perangkat lokal setiap akhir bulan.</p>
-                                </div>
-                                <button onclick="runManualAutoBackup()" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold rounded-xl transition">
-                                    Simpan Backup Sekarang
-                                </button>
-                            </div>
-
-                            <div class="overflow-x-auto">
-                                <table class="w-full text-left border-collapse text-xs">
-                                    <thead>
-                                        <tr class="bg-slate-50 border-b border-slate-200 font-bold text-slate-600 uppercase">
-                                            <th class="py-3 px-4">Waktu Backup</th>
-                                            <th class="py-3 px-4">Keterangan Arsip</th>
-                                            <th class="py-3 px-4">Jumlah Data</th>
-                                            <th class="py-3 px-4 text-right">Aksi Unduh / Pulihkan</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="auto-backup-list-body" class="divide-y divide-slate-100">
-                                        <tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada arsip backup otomatis.</td></tr>
-                                    </tbody>
-                                </table>
                             </div>
                         </div>
 
@@ -1219,15 +1216,15 @@
                                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                         <div>
                                             <label class="block text-xs font-semibold text-slate-700 mb-1">Username Admin</label>
-                                            <input type="text" id="sec-admin-user" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                            <input type="text" id="sec-user" placeholder="Username" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
                                         </div>
                                         <div>
                                             <label class="block text-xs font-semibold text-slate-700 mb-1">Password Baru Admin</label>
-                                            <input type="password" id="sec-admin-pass" placeholder="Kosongkan jika tetap" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                            <input type="password" id="sec-pass" placeholder="Kosongkan jika tetap" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
                                         </div>
                                         <div>
                                             <label class="block text-xs font-semibold text-slate-700 mb-1">Konfirmasi Password Admin</label>
-                                            <input type="password" id="sec-admin-pass-confirm" placeholder="Ulangi password baru" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                            <input type="password" id="sec-pass-confirm" placeholder="Ulangi password baru" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
                                         </div>
                                     </div>
                                 </div>
@@ -1236,29 +1233,15 @@
                                 <div class="p-4 rounded-xl bg-amber-50/50 border border-amber-200/80 space-y-3">
                                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                         <span class="text-xs font-extrabold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
-                                            <i data-lucide="user-check" class="w-4 h-4"></i> 2. Akun Kasir (Hanya Bisa Tekan Tombol Bayar)
+                                            <i data-lucide="user-check" class="w-4 h-4"></i> 2. Akun Multi Kasir per Wilayah (Hanya Bisa Tekan Tombol Bayar)
                                         </span>
                                         <label class="inline-flex items-center gap-2 text-xs font-bold text-amber-900 cursor-pointer select-none">
                                             <input type="checkbox" id="sec-kasir-enabled" class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500">
-                                            Aktifkan Akun User Kasir
+                                            Aktifkan Akun Kasir
                                         </label>
+										</div>
+						                   <div class="bg-white p-5 rounded-2xl border border-violet-200 shadow-sm space-y-4"><div></h3><p class="text-sm text-slate-500">Mengelola Wilayah & akun kasir. | Kasir login dengan Username + PIN di halaman login yang sama.</p></div><div class="grid md:grid-cols-2 gap-4"><div class="border rounded-xl p-4 space-y-2"><button type="button" onclick="toggleZonaKasirDropdown('zona-dropdown','zona-arrow')" class="w-full flex items-center justify-between px-3 py-2 text-sm font-bold border rounded-xl bg-white hover:bg-slate-50 transition"><span>Daftar Wilayah</span><span id="zona-arrow" class="text-base leading-none">▾</span></button><div id="zona-dropdown" class="hidden space-y-1.5"><div id="zona-list" class="space-y-1.5 text-sm"></div></div><div class="flex gap-2"><input id="new-zone-name" placeholder="Nama wilayah baru" class="flex-1 px-3 py-2 text-sm border rounded-xl"><button onclick="addZone()" class="px-3 py-2 bg-violet-600 text-white text-xs font-bold rounded-xl">+ Zona Wil</button></div></div><div class="border rounded-xl p-4 space-y-2"><button type="button" onclick="toggleZonaKasirDropdown('kasir-dropdown','kasir-arrow')" class="w-full flex items-center justify-between px-3 py-2 text-sm font-bold border rounded-xl bg-white hover:bg-slate-50 transition"><span>Daftar Kasir per Wilayah</span><span id="kasir-arrow" class="text-base leading-none">▾</span></button><div id="kasir-dropdown" class="hidden space-y-1.5"><div id="kasir-list" class="space-y-1.5 text-sm"></div></div><div class="grid grid-cols-2 gap-2"><input id="new-kasir-name" placeholder="Nama kasir" class="px-3 py-2 text-sm border rounded-xl"><input id="new-kasir-user" placeholder="Username" class="px-3 py-2 text-sm border rounded-xl"><input id="new-kasir-pin" placeholder="PIN" class="px-3 py-2 text-sm border rounded-xl"><select id="new-kasir-zone" class="px-3 py-2 text-sm border rounded-xl bg-white"></select></div><button onclick="addCashier()" class="px-3 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl">+ Tambah Kasir</button><p class="text-[11px] text-slate-500">Tambahkan akun kasir disini.</p></div></div></div>				
                                     </div>
-                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                        <div>
-                                            <label class="block text-xs font-semibold text-slate-700 mb-1">Username Kasir</label>
-                                            <input type="text" id="sec-kasir-user" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                                        </div>
-                                        <div>
-                                            <label class="block text-xs font-semibold text-slate-700 mb-1">Password Baru Kasir</label>
-                                            <input type="password" id="sec-kasir-pass" placeholder="Kosongkan jika tetap" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                                        </div>
-                                        <div>
-                                            <label class="block text-xs font-semibold text-slate-700 mb-1">Konfirmasi Password Kasir</label>
-                                            <input type="password" id="sec-kasir-pass-confirm" placeholder="Ulangi password kasir" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                                        </div>
-                                    </div>
-                                </div>
-
                                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
                                     <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
                                         <input type="checkbox" id="sec-require-login" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500">
@@ -1394,11 +1377,11 @@
                     <div class="grid grid-cols-2 gap-3">
                         <div>
                             <label class="block text-[11px] font-semibold text-slate-700 mb-1">Username PPPoE</label>
-                            <input type="text" id="cust-pppoe-user" placeholder="Contoh: ahmad@rtrwnet" class="w-full px-3 py-1.5 text-xs font-mono border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                            <input type="text" id="cust-pppoe-user" placeholder="Contoh: ahmad@lhost.id" class="w-full px-3 py-1.5 text-xs font-mono border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
                         </div>
                         <div>
                             <label class="block text-[11px] font-semibold text-slate-700 mb-1">IP Remote / Router Client</label>
-                            <input type="text" id="cust-pppoe-ip" placeholder="Contoh: 10.10.20.14" class="w-full px-3 py-1.5 text-xs font-mono border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                            <input type="text" id="cust-pppoe-ip" placeholder="Contoh: 10.20.22.14" class="w-full px-3 py-1.5 text-xs font-mono border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
                         </div>
                     </div>
                     <div class="grid grid-cols-2 gap-3">
@@ -2224,8 +2207,6 @@
                 paymentInfo: 'BCA 1234567890 a.n Admin Net / Tunai ke Kasir',
                 adminUser: 'admin',
                 adminPass: '123456',
-                kasirUser: 'kasir',
-                kasirPass: '1234',
                 zones: [{ id: 1, name: 'Pengok' },{ id: 2, name: 'Gurdo' },{ id: 3, name: 'Gading' },{ id: 4, name: 'Galeh' }],
                 cashiers: [
                     { username: 'kasir', pass: '4646', name: 'Kasir Pusat', zoneIds: [1, 2, 3, 4], allZones: true },
@@ -2649,7 +2630,7 @@
                 document.getElementById('login-error-box').classList.add('hidden');
                 checkAdminAuthOnStartup();
                 switchTab('tagihan');
-                showToast('Login sebagai User Kasir (' + validKasirUser + ') - Mode Pembayaran.', 'info');
+                showToast('Login sebagai Kasir (' + validKasirUser + ') - Mode Pembayaran.', 'info');
             } else {
                 const errBox = document.getElementById('login-error-box');
                 errBox.textContent = 'Username atau Password salah, atau akun tidak aktif!';
@@ -3791,7 +3772,7 @@ function printCashbookPDF() {
             if (zoneSel) { if (isLockedCashier) { const own = getZones().filter(z => cashierZoneIds().includes(Number(z.id))); zoneSel.innerHTML = own.map(z => '<option value="' + z.id + '">' + escapeHtml(z.name) + '</option>').join(''); zoneSel.value = String(own[0] ? own[0].id : ''); } else if (zoneSel.options.length <= 1) { zoneSel.innerHTML = '<option value="ALL">Semua Wilayah</option>' + getZones().map(z => '<option value="' + z.id + '">' + escapeHtml(z.name) + '</option>').join(''); } zoneSel.disabled = !!isLockedCashier; }
             const zoneFilter = isLockedCashier ? String(cashierZoneIds()[0] || '') : (zoneSel ? zoneSel.value : 'ALL');
             const sub = document.getElementById('tagihan-subtitle');
-            if (sub && currentUserRole === 'USER' && currentCashier) sub.textContent = currentCashier.allZones ? 'Mode Kasir Pusat : ' + currentCashier.name + ' - Bisa akses semua Wilayah yang terdaftar.' : 'Mode Kasir : ' + currentCashier.name + ' - Khusus Wilayah : ' + currentCashier.zoneIds.map(zoneNameById).join(', ') + ', tidak bisa melihat Wilayah lain. ( Data Pelanggan & Buku Kas Umum disembunyikan )';
+            if (sub && currentUserRole === 'USER' && currentCashier) sub.textContent = currentCashier.allZones ? 'Mode Kasir Pusat : ' + currentCashier.name + ' - Bisa akses semua Wilayah yang terdaftar.' : 'Mode Kasir : ' + currentCashier.name + ' - Khusus Wilayah : ' + currentCashier.zoneIds.map(zoneNameById).join(', ') + ', tidak bisa melihat Wilayah lain. (Buku Kas Umum disembunyikan)';
             const search = document.getElementById('bill-search').value.toLowerCase();
             const periodFilter = document.getElementById('bill-filter-period').value;
             const statusFilter = document.getElementById('bill-filter-status').value;
@@ -4406,7 +4387,7 @@ function printCashbookPDF() {
             e.preventDefault();
             const id = document.getElementById('cust-id').value;
             const rawName = document.getElementById('cust-name').value.trim();
-            const defaultUser = rawName.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10) + '@rtrwnet';
+            const defaultUser = rawName.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10) + '@lhost.id';
             const data = {
                 name: rawName,
                 address: document.getElementById('cust-address').value.trim(),
@@ -4415,7 +4396,7 @@ function printCashbookPDF() {
                 installDate: document.getElementById('cust-install-date').value,
                 status: document.getElementById('cust-status').value,
                 pppoeUser: document.getElementById('cust-pppoe-user').value.trim() || defaultUser,
-                pppoeIp: document.getElementById('cust-pppoe-ip').value.trim() || ('10.10.20.' + (10 + db.customers.length + 1)),
+                pppoeIp: document.getElementById('cust-pppoe-ip').value.trim() || ('10.20.22.' + (10 + db.customers.length + 1)),
                 routerModel: document.getElementById('cust-router-model').value.trim() || 'ONT / Router WiFi',
                 isolirStatus: document.getElementById('cust-isolir-status').value,
                 isolirNote: document.getElementById('cust-isolir-note').value.trim(),
@@ -5584,7 +5565,7 @@ function buildReceiptWhatsAppText(tx) {
         function copyLanInstructions() {
             const hostname = window.location.hostname || '192.168.1.100';
             const port = window.location.port ? ':' + window.location.port : '';
-            const text = 'Akses Kasir WiFi RT/RW Net dalam 1 Jaringan:\nBuka browser HP Android dan ketik:\nhttp://' + hostname + port + '/kasir-wifi.html';
+            const text = 'Akses Kasir WiFi RT/RW Net dalam 1 Jaringan:\nBuka browser HP Android dan ketik:\nhttps://' + hostname + port + 'kangm2d.github.io/billing-lhost-id/';
             
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(text).then(() => {
@@ -5681,11 +5662,11 @@ function buildReceiptWhatsAppText(tx) {
             let changed = false;
             if (!cust.pppoeUser) {
                 const clean = (cust.name || 'client').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10) || 'user';
-                cust.pppoeUser = clean + (idx + 1) + '@rtrwnet';
+                cust.pppoeUser = clean + (idx + 1) + '@lhost.id';
                 changed = true;
             }
             if (!cust.pppoeIp) {
-                cust.pppoeIp = '10.10.20.' + (10 + idx);
+                cust.pppoeIp = '10.20.22.' + (10 + idx);
                 changed = true;
             }
             if (!cust.routerModel) {
@@ -5963,7 +5944,7 @@ function buildReceiptWhatsAppText(tx) {
             const custIdx = Math.max(0, db.customers.indexOf(c));
             const displayIp = isIsolated
                 ? (mtCfg.isolirPool ? mtCfg.isolirPool.replace('0/24', (10 + custIdx)) : '10.99.99.14')
-                : (c.pppoeIp || '10.10.20.14');
+                : (c.pppoeIp || '10.20.22.14');
 
             const unpaidBills = db.bills
                 .filter(b => b.customerId === c.id && b.status !== 'LUNAS')
