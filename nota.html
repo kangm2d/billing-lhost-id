@@ -60,8 +60,6 @@
     <div class="dashed"></div>
     <div>Support By : PT. Loveika Host Nusantara</div>
     <button class="btn-print" onclick="window.print()">Cetak / Simpan PDF</button>
-    <button class="btn-print btn-wa" id="btnWA" onclick="kirimWA()">Kirim via WhatsApp</button>
-    <button class="btn-print btn-copy" id="btnCopy" onclick="salinLinkPendek()">Salin Link</button>
 </div>
 <script>
     const p = new URLSearchParams(window.location.search);
@@ -86,14 +84,11 @@
     if (parts[9]) { document.getElementById('sisa').innerText = dariRibu(parts[9]); dataNota.sisa = dariRibu(parts[9]); }
     if (parts[10]) { const v = parts[10] === '1' ? 'LUNAS' : (parts[10] === '0' ? 'BELUM LUNAS' : parts[10]); document.getElementById('status').innerText = v; dataNota.status = v; }
 }
-
-    // === DEBUG PANEL ===
-    async function testSemua(){
+   async function testSemua(){
         const out = document.getElementById('debugOut');
         out.style.display='block';
         out.innerHTML = 'Testing...<br>URL: '+window.location.href+'<br><br>';
         const enc = encodeURIComponent(window.location.href);
-        // Test Worker dulu
         try{ const rw = await fetchTimeout(`${WORKER_URL}/?url=${enc}`, 6000); out.innerHTML += `<b>Worker Cloudflare:</b> ${await rw.text()}<br><br>`; }catch(e){ out.innerHTML += `<b>Worker Cloudflare:</b> ❌ ${e.message} (belum deploy / URL salah)<br><br>`; }
         const tests = [
             ['CleanURI POST', async ()=>{
@@ -127,8 +122,6 @@
         }
         out.innerHTML += 'Kalau semua ❌, berarti jaringan / browser kamu block fetch luar. Pakai SOLUSI TANPA API di bawah.';
     }
-    // === SOLUSI TANPA API: Link pendek versi kompresi lokal ===
-    // Link asli panjang karena q=... berisi semua teks. Kita kompres pakai base64url + ganti nama param jadi 'd'
     function buatLinkKompres(){
         const q = p.get('q') || '';
         // encode ke base64url, jauh lebih pendek dari teks asli + %20 dll
@@ -136,10 +129,7 @@
         const base = window.location.origin + window.location.pathname;
         return base + '?d=' + b64;
     }
-
     async function salinLinkKompres(){ const link=buatLinkKompres(); try{ await navigator.clipboard.writeText(link); alert('Tersalin! Panjang: '+link.length+' karakter (asli: '+window.location.href.length+')\n'+link); }catch(e){ prompt('Salin link kompres:',link); } }
-    // === AUTO PERPENDEK VIA CLOUDFLARE WORKER (ANTI-BLOCK) ===
-    // GANTI URL INI dengan Worker kamu setelah deploy (lihat cara di bawah)
     const WORKER_URL = 'https://nota-lhost.kangm2d.workers.dev';
     let cachePendek = null;
     let janjiPendek = null;
@@ -153,7 +143,6 @@
         if(cachePendek) return cachePendek;
         if(janjiPendek) return janjiPendek;
         janjiPendek = (async () => {
-            // 1. Coba Worker kamu dulu (ini yang paling pasti jalan)
             try{
                 const r = await fetchTimeout(`${WORKER_URL}/?url=${encodeURIComponent(linkPanjang)}`, 6000);
                 const txt = (await r.text()).trim();
@@ -174,25 +163,7 @@
         el.innerText = link;
         if(link !== window.location.href && !link.includes('?d=')) document.getElementById('shortNote').innerText = 'Otomatis diperpendek via Worker, isi nota tetap sama.';
     }
-    window.addEventListener('load', ()=>{ perpendekLink(window.location.href); });
-    async function kirimWA(){
-        const btn = document.getElementById('btnWA');
-        const teksAwal = btn.innerText;
-        btn.disabled = true; btn.innerText = 'Membuat Link Pendek...';
-        const linkPendek = await perpendekLink(window.location.href);
-        const pesan = `NOTA ELEKTRONIK - LHOST.WIFI.ID\n\nYth. Bapak/Ibu: ${dataNota.nama}\n${dataNota.alamat}\n\nNo. Struk: ${dataNota.noStruk}\nTanggal: ${dataNota.tanggal}\nPeriode: ${dataNota.periode}\n${dataNota.paket}\nTotal Bayar: ${dataNota.total}\nStatus: ${dataNota.status}\n\nCek nota: ${linkPendek}\n\nTerima kasih atas pembayaran tepat waktu.`;
-        btn.disabled = false; btn.innerText = teksAwal;
-        window.open(`https://wa.me/?text=${encodeURIComponent(pesan)}`, '_blank');
-    }
-    async function salinLinkPendek(){
-        const btn = document.getElementById('btnCopy');
-        const teksAwal = btn.innerText;
-        btn.disabled = true; btn.innerText = 'Membuat Link Pendek...';
-        const linkPendek = await perpendekLink(window.location.href);
-        try{ await navigator.clipboard.writeText(linkPendek); btn.innerText = 'Tersalin! ✅'; }
-        catch(e){ prompt('Salin link pendek ini:', linkPendek); btn.innerText = teksAwal; }
-        setTimeout(()=>{ btn.disabled=false; btn.innerText=teksAwal; }, 2000);
-    }
+   
 </script>
 </body>
 </html>
