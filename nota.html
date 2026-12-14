@@ -18,14 +18,8 @@
         td { vertical-align: top; padding: 1.5px 0; }
         td:first-child { width: 112px; }
         .tax-note { font-size: 12.5px; margin: 3px 0; }
-        .btn-print { margin-top: 10px; width: 100%; padding: 11px; background: #0066cc; color: #ffffff; border: none; border-radius: 5px; cursor: pointer; font-size: 14px; font-weight: bold; }
-        .btn-wa { background: #25D366; }
-        .btn-copy { background: #111; }
-        .btn-print:disabled { opacity: .6; cursor: wait; }
-        .short-box { margin-top: 12px; background:#f6f8fa; border:1px dashed #999; border-radius:5px; padding:10px; font-size:12.5px; word-break:break-all; display:none; }
-        .short-box b { font-size:13px; }
-        #shortLink { color:#0066cc; }
-        @media print { body { background: #ffffff; padding: 0; } .struk { box-shadow: none; max-width: 100%; padding: 10px; } .btn-print, .short-box { display: none !important; } }
+        .btn-print { margin-top: 10px; width: 100%; padding: 11px; background: #0066cc; color: #ffffff; border: none; border-radius: 5px; cursor: pointer; display: flex; justify-content: center; align-items: center; }
+        @media print { body { background: #ffffff; padding: 0; } .struk { box-shadow: none; max-width: 100%; padding: 10px; } .btn-print { display: none !important; } }
     </style>
 </head>
 <body>
@@ -55,115 +49,56 @@
         <div class="dashed"></div>
         <div>Admin By: <span id="admin">LHOST.WIFI.ID</span></div>
         <div class="dashed"></div>
+    </div>
     <div class="spacer"></div>
     <div id="footer">Terima kasih atas pembayaran tepat waktu. Simpan struk ini sebagai bukti sah.</div>
     <div class="dashed"></div>
     <div>Support By : PT. Loveika Host Nusantara</div>
-    <button class="btn-print" onclick="window.print()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg></button>
+    <button class="btn-print" onclick="window.print()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+    </button>
 </div>
+
 <script>
     const p = new URLSearchParams(window.location.search);
     let q = p.get('q');
-    if(!q && p.get('d')){
-        try{ q = decodeURIComponent(escape(atob(p.get('d').replace(/-/g,'+').replace(/_/g,'/')))); }catch(e){}
+    if (!q && p.get('d')) {
+        try { q = decodeURIComponent(escape(atob(p.get('d').replace(/-/g, '+').replace(/_/g, '/')))); } catch (e) {}
     }
-    const dariRibu = (val) => { if (!val) return 'Rp 0'; const angka = val.startsWith('n') ? Number(val.slice(1)) : Number(val) * 1000; return 'Rp ' + (angka || 0).toLocaleString('id-ID'); };
-    const formatTgl = (str) => { if (!str || str.includes('/')) return str || '-'; if (str.length >= 8) { const tgl = `${str.slice(0,2)}/${str.slice(2,4)}/${str.slice(4,8)}`; const jam = str.length >= 12 ? ` ${str.slice(8,10)}:${str.slice(10,12)}` : ''; return tgl + jam; } return str; };
-    let dataNota = { nama:'-', alamat:'-', noStruk:'-', tanggal:'-', periode:'-', paket:'-', harga:'-', total:'-', sisa:'-', status:'-' };
-    if (q) {
-    const parts = q.split('~');
-    if (parts[0]) { document.getElementById('nama').innerText = parts[0]; dataNota.nama = parts[0]; }
-    if (parts[1]) { document.getElementById('alamat').innerText = parts[1]; dataNota.alamat = parts[1]; }
-    if (parts[2]) { const v = 'INV-' + parts[2].trim().replace(/^(inv-\s*)+/i, ''); document.getElementById('noStruk').innerText = v; dataNota.noStruk = v; }
-    if (parts[3]) { document.getElementById('tanggal').innerText = formatTgl(parts[3]); dataNota.tanggal = formatTgl(parts[3]); }
-    if (parts[4]) { document.getElementById('periode').innerText = parts[4]; dataNota.periode = parts[4]; }
-    if (parts[5] && parts[5].trim()) { const bersih = parts[5].replace(/\bpaket\b/gi, '').replace(/\s+/g, ' ').trim(); const v = 'Paket ' + bersih; document.getElementById('paket').innerText = v; dataNota.paket = v; }
-    if (parts[6]) { document.getElementById('harga').innerText = dariRibu(parts[6]); dataNota.harga = dariRibu(parts[6]); }
-    const metode = parts[8] === 'T' ? 'Tunai' : (parts[8] === 'B' ? 'Transfer' : (parts[8] || ''));
-    if (parts[7]) { const v = dariRibu(parts[7]) + (metode ? ' (' + metode + ')' : ''); document.getElementById('total').innerText = v; dataNota.total = v; }
-    if (parts[9]) { document.getElementById('sisa').innerText = dariRibu(parts[9]); dataNota.sisa = dariRibu(parts[9]); }
-    if (parts[10]) { const v = parts[10] === '1' ? 'LUNAS' : (parts[10] === '0' ? 'BELUM LUNAS' : parts[10]); document.getElementById('status').innerText = v; dataNota.status = v; }
-}
-   async function testSemua(){
-        const out = document.getElementById('debugOut');
-        out.style.display='block';
-        out.innerHTML = 'Testing...<br>URL: '+window.location.href+'<br><br>';
-        const enc = encodeURIComponent(window.location.href);
-        try{ const rw = await fetchTimeout(`${WORKER_URL}/?url=${enc}`, 6000); out.innerHTML += `<b>Worker Cloudflare:</b> ${await rw.text()}<br><br>`; }catch(e){ out.innerHTML += `<b>Worker Cloudflare:</b> ❌ ${e.message} (belum deploy / URL salah)<br><br>`; }
-        const tests = [
-            ['CleanURI POST', async ()=>{
-                const r = await fetchTimeout('https://cleanuri.com/api/v1/shorten',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'url='+enc});
-                const j = await r.json(); return j.result_url || JSON.stringify(j);
-            }],
-            ['is.gd via allorigins', async ()=>{
-                const r = await fetchTimeout(`https://api.allorigins.win/raw?url=${encodeURIComponent('https://is.gd/create.php?format=simple&url='+enc)}`);
-                return await r.text();
-            }],
-            ['tinyurl via allorigins', async ()=>{
-                const r = await fetchTimeout(`https://api.allorigins.win/raw?url=${encodeURIComponent('https://tinyurl.com/api-create.php?url='+enc)}`);
-                return await r.text();
-            }],
-            ['is.gd via corsproxy.io', async ()=>{
-                const r = await fetchTimeout(`https://corsproxy.io/?url=${encodeURIComponent('https://is.gd/create.php?format=simple&url='+enc)}`);
-                return await r.text();
-            }],
-            ['is.gd via codetabs', async ()=>{
-                const r = await fetchTimeout(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent('https://is.gd/create.php?format=simple&url='+enc)}`);
-                return await r.text();
-            }],
-            ['shrtco', async ()=>{
-                const r = await fetchTimeout(`https://api.shrtco.de/v2/shorten?url=${enc}`);
-                const j = await r.json(); return j?.result?.full_short_link || JSON.stringify(j);
-            }],
-        ];
-        for(const [nama, fn] of tests){
-            try{ const hasil = await fn(); out.innerHTML += `<b>${nama}:</b> ✅ ${hasil}<br><br>`; }
-            catch(e){ out.innerHTML += `<b>${nama}:</b> ❌ ${e.message}<br><br>`; }
+
+    const dariRibu = (val) => {
+        if (!val) return 'Rp 0';
+        const angka = val.startsWith('n') ? Number(val.slice(1)) : Number(val) * 1000;
+        return 'Rp ' + (angka || 0).toLocaleString('id-ID');
+    };
+
+    const formatTgl = (str) => {
+        if (!str || str.includes('/')) return str || '-';
+        if (str.length >= 8) {
+            const tgl = `${str.slice(0, 2)}/${str.slice(2, 4)}/${str.slice(4, 8)}`;
+            const jam = str.length >= 12 ? ` ${str.slice(8, 10)}:${str.slice(10, 12)}` : '';
+            return tgl + jam;
         }
-        out.innerHTML += 'Kalau semua ❌, berarti jaringan / browser kamu block fetch luar. Pakai SOLUSI TANPA API di bawah.';
+        return str;
+    };
+
+    if (q) {
+        const parts = q.split('~');
+        if (parts[0]) document.getElementById('nama').innerText = parts[0];
+        if (parts[1]) document.getElementById('alamat').innerText = parts[1];
+        if (parts[2]) document.getElementById('noStruk').innerText = 'INV-' + parts[2].trim().replace(/^(inv-\s*)+/i, '');
+        if (parts[3]) document.getElementById('tanggal').innerText = formatTgl(parts[3]);
+        if (parts[4]) document.getElementById('periode').innerText = parts[4];
+        if (parts[5] && parts[5].trim()) {
+            const bersih = parts[5].replace(/\bpaket\b/gi, '').replace(/\s+/g, ' ').trim();
+            document.getElementById('paket').innerText = 'Paket ' + bersih;
+        }
+        if (parts[6]) document.getElementById('harga').innerText = dariRibu(parts[6]);
+        const metode = parts[8] === 'T' ? 'Tunai' : (parts[8] === 'B' ? 'Transfer' : (parts[8] || ''));
+        if (parts[7]) document.getElementById('total').innerText = dariRibu(parts[7]) + (metode ? ' (' + metode + ')' : '');
+        if (parts[9]) document.getElementById('sisa').innerText = dariRibu(parts[9]);
+        if (parts[10]) document.getElementById('status').innerText = parts[10] === '1' ? 'LUNAS' : (parts[10] === '0' ? 'BELUM LUNAS' : parts[10]);
     }
-    function buatLinkKompres(){
-        const q = p.get('q') || '';
-        // encode ke base64url, jauh lebih pendek dari teks asli + %20 dll
-        const b64 = btoa(unescape(encodeURIComponent(q))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-        const base = window.location.origin + window.location.pathname;
-        return base + '?d=' + b64;
-    }
-    async function salinLinkKompres(){ const link=buatLinkKompres(); try{ await navigator.clipboard.writeText(link); alert('Tersalin! Panjang: '+link.length+' karakter (asli: '+window.location.href.length+')\n'+link); }catch(e){ prompt('Salin link kompres:',link); } }
-    const WORKER_URL = 'https://nota-lhost.kangm2d.workers.dev';
-    let cachePendek = null;
-    let janjiPendek = null;
-    async function fetchTimeout(url, ms=5000, opts={}){
-        const c = new AbortController();
-        const t = setTimeout(()=>c.abort(), ms);
-        try{ const r = await fetch(url, {...opts, signal:c.signal}); clearTimeout(t); return r; }
-        catch(e){ clearTimeout(t); throw e; }
-    }
-    async function perpendekLink(linkPanjang){
-        if(cachePendek) return cachePendek;
-        if(janjiPendek) return janjiPendek;
-        janjiPendek = (async () => {
-            try{
-                const r = await fetchTimeout(`${WORKER_URL}/?url=${encodeURIComponent(linkPanjang)}`, 6000);
-                const txt = (await r.text()).trim();
-                if(txt.startsWith('http') && txt.length < linkPanjang.length){ cachePendek=txt; tampilkanPendek(txt); return txt; }
-            }catch(e){ console.log('Worker gagal:', e.message); }
-            // 2. Fallback: Link Kompres lokal (tanpa API, PASTI jalan)
-            const kompres = buatLinkKompres();
-            cachePendek = kompres; tampilkanPendek(kompres);
-            document.getElementById('shortNote').innerText = 'Worker belum aktif / diblokir, memakai Link Kompres (tetap lebih pendek, tanpa API).';
-            return kompres;
-        })();
-        return janjiPendek;
-    }
-    function tampilkanPendek(link){
-        const box = document.getElementById('shortBox');
-        const el = document.getElementById('shortLink');
-        box.style.display = 'block';
-        el.innerText = link;
-        if(link !== window.location.href && !link.includes('?d=')) document.getElementById('shortNote').innerText = 'Otomatis diperpendek via Worker, isi nota tetap sama.';
-    }
-   
 </script>
 </body>
 </html>
