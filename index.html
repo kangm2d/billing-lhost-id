@@ -6027,5 +6027,14 @@ function buildReceiptWhatsAppText(tx) {
   setInterval(cekStatusSesi, 5000);
 })();
 </script>
+	<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(() => console.log('Mode Offline LHOST aktif!'))
+        .catch((err) => console.error('Gagal pasang SW:', err));
+    });
+  }
+</script>
 </body>
 </html>
