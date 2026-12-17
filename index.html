@@ -1993,6 +1993,23 @@
   const tanpaId = (listLokal || []).filter(x => !x || x.id == null);
   return [...map.values(), ...tanpaId];
 }
+function gabungBillsById(listLokal, listCloud) {
+  const map = new Map();
+  const rank = s => s === 'LUNAS' ? 3 : s === 'CICILAN' ? 2 : 1;
+  const pilih = (a, b) => {
+    if (!a) return b;
+    if (!b) return a;
+    const pa = Number(a.paidAmount || 0), pb = Number(b.paidAmount || 0);
+    if (pa !== pb) return pa > pb ? a : b;
+    return rank(a.status) >= rank(b.status) ? a : b;
+  };
+  (listCloud || []).forEach(x => { if (x && x.id != null) map.set(String(x.id), x); });
+  (listLokal || []).forEach(x => {
+    if (x && x.id != null) map.set(String(x.id), pilih(map.get(String(x.id)), x));
+  });
+  const tanpaId = (listLokal || []).filter(x => !x || x.id == null);
+  return [...map.values(), ...tanpaId];
+}
 function initCloudSync() {
   try {
     if (!window.firebase || !FIREBASE_CONFIG.databaseURL) { updateCloudStatus('Sync Cloud: Nonaktif (offline)', false); return; }
@@ -2018,9 +2035,7 @@ function initCloudSync() {
         if (!val || !val.data || isApplyingCloud) return;
         const cloudAt = val.updatedAt || 0;
         const localAt = (db && db._syncUpdatedAt) || 0;
-               const idCloud = new Set(((val.data && val.data.transactions) || []).map(t => String(t.id)));
-        const adaTxLokalBelumDiCloud = ((db && db.transactions) || []).some(t => !idCloud.has(String(t.id)));
-        const adaPending = cloudPendingSync || localStorage.getItem('lhost_cloud_pending') === '1' || adaTxLokalBelumDiCloud;
+        const adaPending = cloudPendingSync || localStorage.getItem('lhost_cloud_pending') === '1';
 
         let sameContent = false;
         try {
@@ -2043,7 +2058,7 @@ function initCloudSync() {
             settings: { ...(cloud.settings || {}), ...(lokal.settings || {}) },
             packages: gabungListById(lokal.packages, cloud.packages),
             customers: gabungListById(lokal.customers, cloud.customers),
-            bills: gabungListById(lokal.bills, cloud.bills),
+            bills: gabungBillsById(lokal.bills, cloud.bills),
             transactions: gabungListById(lokal.transactions, cloud.transactions),
             cashbook: gabungListById(lokal.cashbook, cloud.cashbook),
             autoBackups: lokal.autoBackups || cloud.autoBackups || []
