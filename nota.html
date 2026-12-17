@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nota Elektronik - LHOST.WIFI.ID</title>
+	<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2f6b5e">
     <style>
         * { box-sizing: border-box; }
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f0f2f5; margin: 0; padding: 20px 12px; display: flex; justify-content: center; color: #111; }
@@ -99,16 +101,11 @@
         if (parts[9]) document.getElementById('sisa').innerText = dariRibu(parts[9]);
         if (parts[10]) document.getElementById('status').innerText = parts[10] === '1' ? 'LUNAS' : (parts[10] === '0' ? 'BELUM LUNAS' : parts[10]);
     }
+	if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
 </script>
-    <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js')
-        .then(() => console.log('Mode Offline LHOST aktif!'))
-        .catch((err) => console.error('Gagal pasang SW:', err));
-    });
-  }
-</script>
-
 </body>
 </html>
