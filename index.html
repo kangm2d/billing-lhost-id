@@ -10,6 +10,8 @@
     <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+	<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2f6b5e">
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -682,6 +684,30 @@
       });
     }
   });
+  window.offline_kirimSatuTransaksi = async function(item) {
+  if (typeof db === 'undefined' || !db || typeof db !== 'object') return false;
+  if (!Array.isArray(db.transactions)) db.transactions = [];
+
+  const idBaru = String(item.idTransaksi || item.id || item._offlineId || '');
+  if (idBaru !== '') {
+    const sudahAda = db.transactions.some(t =>
+      String(t.idTransaksi || t.id || t._offlineId || '') === idBaru
+    );
+    if (sudahAda) return true;
+  }
+
+  const bersih = { ...item };
+  delete bersih._offline;
+  delete bersih._waktuOffline;
+
+  db.transactions.push({
+    ...bersih,
+    _disinkron: new Date().toISOString()
+  });
+
+  saveDB();
+  return true;
+};
 </script>
                     <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-3">
                         <div class="flex-1 relative">
@@ -5829,6 +5855,7 @@ function buildReceiptWhatsAppText(tx) {
         }
         // Jalankan Aplikasi saat halaman selesai dimuat
         window.addEventListener('DOMContentLoaded', function(){ initApp(); setTimeout(isiOpsiDaftarDariKasir, 300); });
+
 </script>
 	<!-- MODAL PENGINGAT BELUM BAYAR TANGGAL 25 -->
 <div id="modal-reminder-25" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
@@ -6036,5 +6063,6 @@ function buildReceiptWhatsAppText(tx) {
     });
   }
 </script>
+<span id="offline_status_badge" style="display:none; padding:4px 10px; border-radius:999px; color:#fff; font-size:12px; font-weight:600;">OFFLINE</span>
 </body>
 </html>
