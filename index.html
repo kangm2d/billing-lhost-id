@@ -2018,7 +2018,9 @@ function initCloudSync() {
         if (!val || !val.data || isApplyingCloud) return;
         const cloudAt = val.updatedAt || 0;
         const localAt = (db && db._syncUpdatedAt) || 0;
-        const adaPending = cloudPendingSync || localStorage.getItem('lhost_cloud_pending') === '1';
+               const idCloud = new Set(((val.data && val.data.transactions) || []).map(t => String(t.id)));
+        const adaTxLokalBelumDiCloud = ((db && db.transactions) || []).some(t => !idCloud.has(String(t.id)));
+        const adaPending = cloudPendingSync || localStorage.getItem('lhost_cloud_pending') === '1' || adaTxLokalBelumDiCloud;
 
         let sameContent = false;
         try {
@@ -2180,6 +2182,8 @@ function initCloudSync() {
       const json = JSON.stringify(db);
       localStorage.setItem(STORAGE_KEY, json);
       try { localStorage.setItem(STORAGE_KEY_BACKUP, json); } catch (e) {}
+	        cloudPendingSync = true;
+      try { localStorage.setItem('lhost_cloud_pending', '1'); } catch(e){}
       cloudRef.set({ data: db, updatedAt: db._syncUpdatedAt })
         .then(() => {
           try { lastPushedJson = JSON.stringify(db); } catch (e) {}
