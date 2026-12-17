@@ -1,4 +1,4 @@
-const OFFLINE_CACHE = 'lhost-billing-v2';
+const OFFLINE_CACHE = 'lhost-billing-v3';
 const OFFLINE_FILES = [
   './',
   './index.html',
@@ -37,16 +37,47 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  // Navigasi: index tetap index, nota tetap nota
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request).catch(() => caches.match('./index.html'))
+      fetch(event.request).catch(async () => {
+        const cache = await caches.open(OFFLINE_CACHE);
+        const urlObj = new URL(event.request.url);
+
+        // Kalau yang dibuka nota.html, kembalikan nota.html dari cache
+        if (urlObj.pathname.includes('nota')) {
+          return (await cache.match('./nota.html')) || (await cache.match('./index.html'));
+        }
+        return (await cache.match('./index.html')) || (await cache.match('./'));
+      })
     );
     return;
   }
 
+  // File lain + CDN library: cache dulu, kalau belum ada ambil dari internet lalu simpan
   event.respondWith(
     caches.match(event.request).then(cached => {
-      return cached || fetch(event.request);
+      if (cached) return cached;
+
+      return fetch(event.request).then(response => {
+        // Simpan library CDN ke cache biar offline berikutnya bisa cetak
+        if (
+          response &&
+          response.status === 200 &&
+          (
+            url.includes('cdn.') ||
+            url.includes('cdnjs.') ||
+            url.includes('unpkg.') ||
+            url.includes('jsdelivr.')
+          )
+        ) {
+          const clone = response.clone();
+          caches.open(OFFLINE_CACHE).then(cache => {
+            cache.put(event.request, clone);
+          });
+        }
+        return response;
+      });
     })
   );
 });
