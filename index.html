@@ -1984,52 +1984,112 @@
             const el = document.getElementById('cloud-sync-status');
             if (el) el.innerHTML = '<span class="px-2 py-1 rounded-lg text-[11px] font-bold ' + (ok ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800') + '">' + txt + '</span>';
         }
-        function initCloudSync() {
+        function gabungListById(listLokal, listCloud) {
+  const map = new Map();
+  (listCloud || []).forEach(x => { if (x && x.id != null) map.set(String(x.id), x); });
+  // Lokal menang kalau ID sama, karena lokal yang paling baru diubah
+  (listLokal || []).forEach(x => { if (x && x.id != null) map.set(String(x.id), x); });
+  // Item tanpa ID tetap dipertahankan dari lokal
+  const tanpaId = (listLokal || []).filter(x => !x || x.id == null);
+  return [...map.values(), ...tanpaId];
+}
+function initCloudSync() {
+  try {
+    if (!window.firebase || !FIREBASE_CONFIG.databaseURL) { updateCloudStatus('Sync Cloud: Nonaktif (offline)', false); return; }
+    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    cloudRef = firebase.database().ref(CLOUD_PATH);
+    cloudReady = true;
+
+    try {
+      if (localStorage.getItem('lhost_cloud_pending') === '1') {
+        cloudPendingSync = true;
+        lastPushedJson = '';
+      } else {
+        lastPushedJson = JSON.stringify(db);
+      }
+    } catch (e) {}
+
+    setTimeout(checkDeviceLock, 800);
+    updateCloudStatus('Sync Cloud: Terhubung - menunggu perubahan...', true);
+
+    cloudRef.on('value', (snap) => {
+      try {
+        const val = snap.val();
+        if (!val || !val.data || isApplyingCloud) return;
+        const cloudAt = val.updatedAt || 0;
+        const localAt = (db && db._syncUpdatedAt) || 0;
+        const adaPending = cloudPendingSync || localStorage.getItem('lhost_cloud_pending') === '1';
+
+        let sameContent = false;
+        try {
+          const a = JSON.stringify(val.data);
+          const b = JSON.stringify(db);
+          sameContent = (a === b) || (a === lastPushedJson);
+        } catch (e) {}
+
+        if (sameContent) { lastCloudAt = cloudAt; cloudFirstEvent = false; return; }
+
+        if (adaPending) {
+          cloudFirstEvent = false;
+          isApplyingCloud = true;
+          const lokal = db;
+          const cloud = val.data;
+          db = {
+            ...cloud,
+            ...lokal,
+            settings: { ...(cloud.settings || {}), ...(lokal.settings || {}) },
+            packages: gabungListById(lokal.packages, cloud.packages),
+            customers: gabungListById(lokal.customers, cloud.customers),
+            bills: gabungListById(lokal.bills, cloud.bills),
+            transactions: gabungListById(lokal.transactions, cloud.transactions),
+            cashbook: gabungListById(lokal.cashbook, cloud.cashbook),
+            autoBackups: lokal.autoBackups || cloud.autoBackups || []
+          };
+          db._syncUpdatedAt = Date.now();
+          const json = JSON.stringify(db);
+          localStorage.setItem(STORAGE_KEY, json);
+          try { localStorage.setItem(STORAGE_KEY_BACKUP, json); } catch (e) {}
+          try { idbPutDB(json); } catch (e) {}
+          setTimeout(() => {
+            isApplyingCloud = false;
+            lastPushedJson = '';
+            pushToCloud();
             try {
-                if (!window.firebase || !FIREBASE_CONFIG.databaseURL) { updateCloudStatus('Sync Cloud: Nonaktif (offline)', false); return; }
-                if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
-                cloudRef = firebase.database().ref(CLOUD_PATH);
-                cloudReady = true;
-                try { lastPushedJson = JSON.stringify(db); } catch (e) {}
-                setTimeout(checkDeviceLock, 800);
-                updateCloudStatus('Sync Cloud: Terhubung - menunggu perubahan...', true);
-                cloudRef.on('value', (snap) => {
-                    try {
-                        const val = snap.val();
-                        if (!val || !val.data || isApplyingCloud) return;
-                        const cloudAt = val.updatedAt || 0;
-                        const localAt = (db && db._syncUpdatedAt) || 0;
-                        let sameContent = false;
-                        try { const a = JSON.stringify(val.data); const b = JSON.stringify(db); sameContent = (a === b) || (a === lastPushedJson); } catch (e) {}
-                        if (cloudFirstEvent) {
-                            cloudFirstEvent = false;
-                            if (sameContent) { lastCloudAt = cloudAt; return; }
-                            if (cloudAt <= localAt) { lastCloudAt = cloudAt; return; }
-                        } else {
-                            if (sameContent) { lastCloudAt = cloudAt; return; }
-                        }
-                        if (cloudAt > localAt && cloudAt !== lastCloudAt) {
-                            lastCloudAt = cloudAt;
-                            isApplyingCloud = true;
-                            updateCloudStatus('Sync Cloud: Data baru dari perangkat lain - memuat...', true);
-                            db = val.data;
-                            try { lastPushedJson = JSON.stringify(db); } catch (e) {}
-                            const json = JSON.stringify(db);
-                            localStorage.setItem(STORAGE_KEY, json);
-                            try { localStorage.setItem(STORAGE_KEY_BACKUP, json); } catch (e) {}
-                            try { idbPutDB(json); } catch (e) {}
-                            try { updateHeaderBizInfo(); } catch (e) {}
-                            try {
-                                const visible = document.querySelector('[id^="tab-"]:not(.hidden)');
-                                const tabName = visible ? visible.id.replace('tab-', '') : 'dashboard';
-                                if (typeof switchTab === 'function') switchTab(tabName);
-                            } catch (e) {}
-                            setTimeout(() => { isApplyingCloud = false; updateCloudStatus('Sync Cloud: Tersinkron dari perangkat lain', true); }, 500);
-                        }
-                    } catch (e) { console.error('Cloud apply error', e); isApplyingCloud = false; }
-                }, () => updateCloudStatus('Sync Cloud: Gagal terhubung - cek Rules / internet', false));
-            } catch (e) { console.error('Firebase init gagal', e); updateCloudStatus('Sync Cloud: Gagal - cek internet', false); }
+              const visible = document.querySelector('[id^="tab-"]:not(.hidden)');
+              const tabName = visible ? visible.id.replace('tab-', '') : 'dashboard';
+              if (typeof switchTab === 'function') switchTab(tabName);
+            } catch (e) {}
+          }, 500);
+          return;
         }
+
+        if (cloudFirstEvent) {
+          cloudFirstEvent = false;
+          if (cloudAt <= localAt) { lastCloudAt = cloudAt; return; }
+        }
+
+        if (cloudAt > localAt && cloudAt !== lastCloudAt) {
+          lastCloudAt = cloudAt;
+          isApplyingCloud = true;
+          updateCloudStatus('Sync Cloud: Data baru dari perangkat lain - memuat...', true);
+          db = val.data;
+          try { lastPushedJson = JSON.stringify(db); } catch (e) {}
+          const json = JSON.stringify(db);
+          localStorage.setItem(STORAGE_KEY, json);
+          try { localStorage.setItem(STORAGE_KEY_BACKUP, json); } catch (e) {}
+          try { idbPutDB(json); } catch (e) {}
+          try { updateHeaderBizInfo(); } catch (e) {}
+          try {
+            const visible = document.querySelector('[id^="tab-"]:not(.hidden)');
+            const tabName = visible ? visible.id.replace('tab-', '') : 'dashboard';
+            if (typeof switchTab === 'function') switchTab(tabName);
+          } catch (e) {}
+          setTimeout(() => { isApplyingCloud = false; updateCloudStatus('Sync Cloud: Tersinkron dari perangkat lain', true); }, 500);
+        }
+      } catch (e) { console.error('Cloud apply error', e); isApplyingCloud = false; }
+    }, () => updateCloudStatus('Sync Cloud: Gagal terhubung - cek Rules / internet', false));
+  } catch (e) { console.error('Firebase init gagal', e); updateCloudStatus('Sync Cloud: Gagal - cek internet', false); }
+}
         const DEVICE_KEY = 'KASIR_DEVICE_ID_V1';
         const MAX_DEVICES = 25;
         let myDeviceId = '';
@@ -2088,26 +2148,55 @@
                 try { firebase.database().ref('kasir/lhost/devices/' + id).remove().then(() => { showToast('Perangkat dihapus. Slot kosong 1.', 'success'); checkDeviceLock(); }); } catch (e) {}
             });
         }
+		let cloudPendingSync = false;
         function pushToCloud() {
-            if (!cloudReady || !cloudRef || isApplyingCloud) return;
-            if (Date.now() - cloudInitAt < 800) return; // diam dulu 3 detik pas buka aplikasi
-            try { const j = JSON.stringify(db); if (j === lastPushedJson) return; } catch (e) {}
-            clearTimeout(cloudPushTimer);
-            cloudPushTimer = setTimeout(() => {
-                try {
-                    db._syncUpdatedAt = Date.now();
-                    lastCloudAt = db._syncUpdatedAt;
-                    try { lastPushedJson = JSON.stringify(db); } catch (e) {}
-                    // Simpan juga timestamp ini ke local (tanpa trigger push lagi)
-                    const json = JSON.stringify(db);
-                    localStorage.setItem(STORAGE_KEY, json);
-                    try { localStorage.setItem(STORAGE_KEY_BACKUP, json); } catch (e) {}
-                    cloudRef.set({ data: db, updatedAt: db._syncUpdatedAt }).then(() => {
-                        updateCloudStatus('Sync Cloud: Tersinkron ' + new Date(db._syncUpdatedAt).toLocaleTimeString('id-ID'), true);
-                    }).catch(() => updateCloudStatus('Sync Cloud: Gagal kirim - cek Rules Firebase', false));
-                } catch (e) {}
-            }, 600);
-        }
+  if (!cloudReady || !cloudRef || isApplyingCloud) {
+    cloudPendingSync = true;
+    try { localStorage.setItem('lhost_cloud_pending', '1'); } catch(e){}
+    return;
+  }
+  if (Date.now() - cloudInitAt < 800) {
+    cloudPendingSync = true;
+    try { localStorage.setItem('lhost_cloud_pending', '1'); } catch(e){}
+    return;
+  }
+  if (!navigator.onLine) {
+    cloudPendingSync = true;
+    try { localStorage.setItem('lhost_cloud_pending', '1'); } catch(e){}
+    updateCloudStatus('Sync Cloud: Offline - menunggu internet', false);
+    return;
+  }
+  try {
+    const j = JSON.stringify(db);
+    if (j === lastPushedJson && !cloudPendingSync) return;
+  } catch (e) {}
+
+  clearTimeout(cloudPushTimer);
+  cloudPushTimer = setTimeout(() => {
+    try {
+      db._syncUpdatedAt = Date.now();
+      lastCloudAt = db._syncUpdatedAt;
+      const json = JSON.stringify(db);
+      localStorage.setItem(STORAGE_KEY, json);
+      try { localStorage.setItem(STORAGE_KEY_BACKUP, json); } catch (e) {}
+      cloudRef.set({ data: db, updatedAt: db._syncUpdatedAt })
+        .then(() => {
+          try { lastPushedJson = JSON.stringify(db); } catch (e) {}
+          cloudPendingSync = false;
+          try { localStorage.removeItem('lhost_cloud_pending'); } catch(e){}
+          updateCloudStatus('Sync Cloud: Tersinkron ' + new Date(db._syncUpdatedAt).toLocaleTimeString('id-ID'), true);
+        })
+        .catch(() => {
+          cloudPendingSync = true;
+          try { localStorage.setItem('lhost_cloud_pending', '1'); } catch(e){}
+          updateCloudStatus('Sync Cloud: Gagal kirim - cek Rules Firebase', false);
+        });
+    } catch (e) {
+      cloudPendingSync = true;
+      try { localStorage.setItem('lhost_cloud_pending', '1'); } catch(e){}
+    }
+  }, 600);
+}
         const IDB_NAME = 'KASIR_WIFI_DB_V1';
         const IDB_STORE = 'kv';
         function escapeHtml(s) {
@@ -2245,6 +2334,7 @@
         }
         function saveDB() {
             try {
+			    db._syncUpdatedAt = Date.now();
                 const json = JSON.stringify(db);
                 localStorage.setItem(STORAGE_KEY, json);
                 try { localStorage.setItem(STORAGE_KEY_BACKUP, json); } catch (e) {}
