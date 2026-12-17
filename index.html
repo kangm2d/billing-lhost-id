@@ -2030,6 +2030,7 @@ function initCloudSync() {
         if (sameContent) { lastCloudAt = cloudAt; cloudFirstEvent = false; return; }
 
         if (adaPending) {
+          showToast('PENANDA: gabung data offline jalan', 'info');
           cloudFirstEvent = false;
           isApplyingCloud = true;
           const lokal = db;
