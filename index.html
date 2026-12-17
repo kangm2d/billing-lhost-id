@@ -2191,10 +2191,12 @@ function initCloudSync() {
           try { localStorage.removeItem('lhost_cloud_pending'); } catch(e){}
           updateCloudStatus('Sync Cloud: Tersinkron ' + new Date(db._syncUpdatedAt).toLocaleTimeString('id-ID'), true);
         })
-        .catch(() => {
+          .catch((err) => {
           cloudPendingSync = true;
           try { localStorage.setItem('lhost_cloud_pending', '1'); } catch(e){}
-          updateCloudStatus('Sync Cloud: Gagal kirim - cek Rules Firebase', false);
+          console.error('PUSH GAGAL:', err);
+          showToast('PUSH GAGAL: ' + (err && err.message ? err.message : err), 'error');
+          updateCloudStatus('Sync Cloud: Gagal kirim - ' + (err && err.message ? err.message : 'cek Rules'), false);
         });
     } catch (e) {
       cloudPendingSync = true;
