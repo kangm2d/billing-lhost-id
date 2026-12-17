@@ -121,26 +121,6 @@
 #formPelangganSupa input{padding-right:2.75rem}
 .pel-tab.active{background:#0f172a;color:#fff}
 .pel-tab:not(.active){background:#f1f5f9;color:#475569}
-#print-area { display: none; }
-
-@media print {
-  body.sedang-cetak-struk * { visibility: hidden; }
-  body.sedang-cetak-struk #print-area,
-  body.sedang-cetak-struk #print-area * { visibility: visible; }
-  body.sedang-cetak-struk #print-area {
-    display: block !important;
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    background: #fff;
-  }
-  body.sedang-cetak-struk #receipt-paper {
-    box-shadow: none !important;
-    border: none !important;
-    margin: 0 auto !important;
-  }
-}
 </style>
 </head>
 <body class="antialiased selection:bg-blue-600 selection:text-white">
@@ -4907,7 +4887,7 @@ function setReceiptWidth(width) {
     renderReceiptHTML();
 }
 function renderReceiptHTML() {
-    const tx = db.transactions.find(t => t.id === currentReceiptTxId);
+    const tx = db.transactions.find(t => String(t.id) === String(currentReceiptTxId));
     if (!tx) return;
     const periodeText = tx.multiPeriodLabel || formatPeriodIndo(tx.period);
     const cust = (db.customers || []).find(c => c.id === tx.customerId || c.name === tx.customerName);
@@ -5028,46 +5008,21 @@ function renderReceiptHTML() {
         '</div>';
     document.getElementById('receipt-preview-wrapper').innerHTML = html;
 }
-async function triggerThermalPrint() {
-  const wrapper = document.getElementById('receipt-preview-wrapper');
-  const printArea = document.getElementById('print-area');
-  if (!wrapper || !printArea) {
-    window.print();
-    return;
-  }
-
-  if (!wrapper.innerHTML.trim()) {
-    renderReceiptHTML();
-  }
-
-  printArea.innerHTML = wrapper.innerHTML;
-  printArea.classList.remove('hidden');
-  printArea.style.display = 'block';
-  printArea.style.visibility = 'visible';
-  document.body.classList.add('sedang-cetak-struk');
-
-  const imgs = printArea.querySelectorAll('img');
-  await Promise.all(Array.from(imgs).map(img => {
-    if (img.complete) return Promise.resolve();
-    return new Promise(resolve => {
-      img.onload = resolve;
-      img.onerror = resolve;
-      setTimeout(resolve, 800);
-    });
-  }));
-
-  await new Promise(r => setTimeout(r, 300));
-  window.print();
+function triggerThermalPrint() {
+const wrapper = document.getElementById('receipt-preview-wrapper');
+const printArea = document.getElementById('print-area');
+if (!wrapper || !printArea) {
+window.print();
+return;
 }
-
+printArea.innerHTML = wrapper.innerHTML;
+setTimeout(() => {
+window.print();
+}, 100);
+}
 window.addEventListener('afterprint', () => {
-  const printArea = document.getElementById('print-area');
-  if (printArea) {
-    printArea.innerHTML = '';
-    printArea.style.display = '';
-    printArea.style.visibility = '';
-  }
-  document.body.classList.remove('sedang-cetak-struk');
+const printArea = document.getElementById('print-area');
+if (printArea) printArea.innerHTML = '';
 });
 async function sendReceiptWhatsAppShare() {
 const tx = db.transactions.find(t => t.id === currentReceiptTxId);
@@ -5264,7 +5219,7 @@ function buildReceiptWhatsAppText(tx) {
         'Support By : PT. Loveika Host Nusantara';
 }
        async function sendReceiptWhatsAppCombined() {
-            const tx = db.transactions.find(t => t.id === currentReceiptTxId);
+            const tx = db.transactions.find(t => String(t.id) === String(currentReceiptTxId));
             if (!tx) return;
             const cust = db.customers.find(c => c.id === tx.customerId);
             const phone = cust ? formatPhoneForWA(cust.phone) : '';
