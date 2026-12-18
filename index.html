@@ -2271,9 +2271,7 @@
         function deleteCashier(i) { getCashiers().splice(i,1); saveDB(); renderZonaKasirSettings(); showToast('Kasir dihapus.', 'info'); }
         function seedInitialData() {
             db.packages = [
-                { id: 'pkg_1', name: 'Paket Warga 10 Mbps', speed: '10 Mbps', price: 150000, desc: 'Cocok untuk 2-3 HP / browsing & streaming ringan' },
-                { id: 'pkg_2', name: 'Paket Keluarga 20 Mbps', speed: '20 Mbps', price: 250000, desc: 'Cocok untuk keluarga / YouTube & Zoom lancar' },
-                { id: 'pkg_3', name: 'Paket Gamer / Bisnis 50 Mbps', speed: '50 Mbps', price: 450000, desc: 'Kecepatan tinggi tanpa batasan FUP' }
+                { id: 'pkg_1', name: 'Paket Lainnya', speed: '0 Mbps', price: 0, desc: 'Kecepatan tinggi tanpa batasan FUP' }
             ];
             const today = getTodayDateStr();
             db.customers = [];
