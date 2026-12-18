@@ -1218,66 +1218,106 @@
                                     <i data-lucide="copy" class="w-4 h-4"></i> Salin Panduan
                                 </button>
                             </div>
+                      </div>
+<div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+            <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                <i data-lucide="shield-check" class="w-5 h-5 text-indigo-600"></i> Manajemen Akun Login (Admin & Kasir)
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">Atur kredensial Admin (akses penuh) dan akun Kasir (hanya bisa menekan tombol Bayar & cetak struk).</p>
+        </div>
+        <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">Proteksi Multi-Role Aktif</span>
+    </div>
+
+    <form onsubmit="saveAdminSecurity(event)" class="space-y-5">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-blue-700 flex items-center gap-1.5">
+                    <i data-lucide="crown" class="w-4 h-4"></i> 1. Akun Admin (Akses Penuh Semua Menu)
+                </span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Username Admin</label>
+                    <input type="text" id="sec-user" placeholder="Username" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Password Baru Admin</label>
+                    <input type="password" id="sec-pass" placeholder="Kosongkan jika tetap" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Konfirmasi Password Admin</label>
+                    <input type="password" id="sec-pass-confirm" placeholder="Ulangi password baru" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                </div>
+            </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-amber-50/50 border border-amber-200/80 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
+                    <i data-lucide="user-check" class="w-4 h-4"></i> 2. Akun Multi Kasir per Wilayah (Hanya Bisa Tekan Tombol Bayar)
+                </span>
+                <label class="inline-flex items-center gap-2 text-xs font-bold text-amber-900 cursor-pointer select-none">
+                    <input type="checkbox" id="sec-kasir-enabled" class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500">
+                    Aktifkan Akun Kasir
+                </label>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-violet-200 shadow-sm space-y-4">
+                <div>
+                    <p class="text-sm text-slate-500">Mengelola Wilayah & akun kasir. | Kasir login dengan Username + PIN di halaman login yang sama.</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div class="border rounded-xl p-4 space-y-2">
+                        <button type="button" onclick="toggleZonaKasirDropdown('zona-dropdown','zona-arrow')" class="w-full flex items-center justify-between px-3 py-2 text-sm font-bold border rounded-xl bg-white hover:bg-slate-50 transition">
+                            <span>Daftar Wilayah</span>
+                            <span id="zona-arrow" class="text-base leading-none">▾</span>
+                        </button>
+                        <div id="zona-dropdown" class="hidden space-y-1.5">
+                            <div id="zona-list" class="space-y-1.5 text-sm"></div>
                         </div>
-                        <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                                <div>
-                                    <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
-                                        <i data-lucide="shield-check" class="w-5 h-5 text-indigo-600"></i> Manajemen Akun Login (Admin & Kasir)
-                                    </h3>
-                                    <p class="text-xs text-slate-500 mt-0.5">Atur kredensial Admin (akses penuh) dan akun Kasir (hanya bisa menekan tombol Bayar & cetak struk).</p>
-                                </div>
-                                <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">Proteksi Multi-Role Aktif</span>
-                            </div>
-                            <form onsubmit="saveAdminSecurity(event)" class="space-y-5">
-                                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
-                                    <div class="flex items-center justify-between">
-                                        <span class="text-xs font-extrabold uppercase tracking-wider text-blue-700 flex items-center gap-1.5">
-                                            <i data-lucide="crown" class="w-4 h-4"></i> 1. Akun Admin (Akses Penuh Semua Menu)
-                                        </span>
-                                    </div>
-                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                        <div>
-                                            <label class="block text-xs font-semibold text-slate-700 mb-1">Username Admin</label>
-                                            <input type="text" id="sec-user" placeholder="Username" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                                        </div>
-                                        <div>
-                                            <label class="block text-xs font-semibold text-slate-700 mb-1">Password Baru Admin</label>
-                                            <input type="password" id="sec-pass" placeholder="Kosongkan jika tetap" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                                        </div>
-                                        <div>
-                                            <label class="block text-xs font-semibold text-slate-700 mb-1">Konfirmasi Password Admin</label>
-                                            <input type="password" id="sec-pass-confirm" placeholder="Ulangi password baru" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="p-4 rounded-xl bg-amber-50/50 border border-amber-200/80 space-y-3">
-                                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                                        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-800 flex items-center gap-1.5">
-                                            <i data-lucide="user-check" class="w-4 h-4"></i> 2. Akun Multi Kasir per Wilayah (Hanya Bisa Tekan Tombol Bayar)
-                                        </span>
-                                        <label class="inline-flex items-center gap-2 text-xs font-bold text-amber-900 cursor-pointer select-none">
-                                            <input type="checkbox" id="sec-kasir-enabled" class="w-4 h-4 rounded text-amber-600 focus:ring-amber-500">
-                                            Aktifkan Akun Kasir
-                                        </label>
-										</div>
-						                   <div class="bg-white p-5 rounded-2xl border border-violet-200 shadow-sm space-y-4"><div></h3><p class="text-sm text-slate-500">Mengelola Wilayah & akun kasir. | Kasir login dengan Username + PIN di halaman login yang sama.</p></div><div class="grid md:grid-cols-2 gap-4"><div class="border rounded-xl p-4 space-y-2"><button type="button" onclick="toggleZonaKasirDropdown('zona-dropdown','zona-arrow')" class="w-full flex items-center justify-between px-3 py-2 text-sm font-bold border rounded-xl bg-white hover:bg-slate-50 transition"><span>Daftar Wilayah</span><span id="zona-arrow" class="text-base leading-none">▾</span></button><div id="zona-dropdown" class="hidden space-y-1.5"><div id="zona-list" class="space-y-1.5 text-sm"></div></div><div class="flex gap-2"><input id="new-zone-name" placeholder="Nama wilayah baru" class="flex-1 px-3 py-2 text-sm border rounded-xl"><button onclick="addZone()" class="px-3 py-2 bg-violet-600 text-white text-xs font-bold rounded-xl">+ Zona Wil</button></div></div><div class="border rounded-xl p-4 space-y-2"><button type="button" onclick="toggleZonaKasirDropdown('kasir-dropdown','kasir-arrow')" class="w-full flex items-center justify-between px-3 py-2 text-sm font-bold border rounded-xl bg-white hover:bg-slate-50 transition"><span>Daftar Kasir per Wilayah</span><span id="kasir-arrow" class="text-base leading-none">▾</span></button><div id="kasir-dropdown" class="hidden space-y-1.5"><div id="kasir-list" class="space-y-1.5 text-sm"></div></div><div class="grid grid-cols-2 gap-2"><input id="new-kasir-name" placeholder="Nama kasir" class="px-3 py-2 text-sm border rounded-xl"><input id="new-kasir-user" placeholder="Username" class="px-3 py-2 text-sm border rounded-xl"><input id="new-kasir-pin" placeholder="PIN" class="px-3 py-2 text-sm border rounded-xl"><select id="new-kasir-zone" class="px-3 py-2 text-sm border rounded-xl bg-white"></select></div><button onclick="addCashier()" class="px-3 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl">+ Tambah Kasir</button><p class="text-[11px] text-slate-500">Tambahkan akun kasir disini.</p></div></div></div>				
-                                    </div>
-                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                                    <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
-                                        <input type="checkbox" id="sec-require-login" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500">
-                                        Wajib Login saat membuka aplikasi
-                                    </label>
-                                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm py-2.5 px-6 rounded-xl shadow-sm transition">
-                                        Simpan Pengaturan Akun
-                                    </button>
-                                </div>
-                            </form>
+                        <div class="flex gap-2">
+                            <input type="text" id="new-zone-name" placeholder="Nama wilayah baru" class="flex-1 px-3 py-2 text-sm border rounded-xl">
+                            <button type="button" onclick="addZone()" class="px-3 py-2 bg-violet-600 text-white text-xs font-bold rounded-xl">+ Zona Wil</button>
                         </div>
                     </div>
-                </section>
+
+                    <div class="border rounded-xl p-4 space-y-2">
+                        <button type="button" onclick="toggleZonaKasirDropdown('kasir-dropdown','kasir-arrow')" class="w-full flex items-center justify-between px-3 py-2 text-sm font-bold border rounded-xl bg-white hover:bg-slate-50 transition">
+                            <span>Daftar Kasir per Wilayah</span>
+                            <span id="kasir-arrow" class="text-base leading-none">▾</span>
+                        </button>
+                        <div id="kasir-dropdown" class="hidden space-y-1.5">
+                            <div id="kasir-list" class="space-y-1.5 text-sm"></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="new-kasir-name" placeholder="Nama kasir" class="px-3 py-2 text-sm border rounded-xl">
+                            <input type="text" id="new-kasir-user" placeholder="Username" class="px-3 py-2 text-sm border rounded-xl">
+                            <input type="text" id="new-kasir-pin" placeholder="PIN" class="px-3 py-2 text-sm border rounded-xl">
+                            <select id="new-kasir-zone" class="px-3 py-2 text-sm border rounded-xl bg-white"></select>
+                        </div>
+                        <button type="button" onclick="addCashier()" class="px-3 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl">+ Tambah Kasir</button>
+                        <p class="text-[11px] text-slate-500">Tambahkan akun kasir disini.</p>
+                    </div>
+                </div>
             </div>
-        </main>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                <input type="checkbox" id="sec-require-login" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500">
+                Wajib Login saat membuka aplikasi
+            </label>
+            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm py-2.5 px-6 rounded-xl shadow-sm transition">
+                Simpan Pengaturan Akun
+            </button>
+        </div>
+    </form>
+</div>
+</div>
+</section>
+</div>
+</main>
         <!-- Bottom Navigation Mobile -->
         <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 flex justify-around items-center py-1.5 px-1 z-30 shadow-lg">
             <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mob-nav-btn admin-only-nav flex flex-col items-center justify-center py-1 px-1.5 rounded-xl text-blue-600">
@@ -2669,21 +2709,19 @@ async function cetakStrukPelanggan(id){
             }
             lucide.createIcons();
         }
-        function saveAdminSecurity(e) {
+               function saveAdminSecurity(e) {
             e.preventDefault();
-            const newAdminUser = document.getElementById('sec-admin-user').value.trim();
-            const newAdminPass = document.getElementById('sec-admin-pass').value;
-            const confirmAdminPass = document.getElementById('sec-admin-pass-confirm').value;
-            const newKasirUser = document.getElementById('sec-kasir-user').value.trim();
-            const newKasirPass = document.getElementById('sec-kasir-pass').value;
-            const confirmKasirPass = document.getElementById('sec-kasir-pass-confirm').value;
+            const newAdminUser = document.getElementById('sec-user').value.trim();
+            const newAdminPass = document.getElementById('sec-pass').value;
+            const confirmAdminPass = document.getElementById('sec-pass-confirm').value;
             const kasirEnabled = document.getElementById('sec-kasir-enabled').checked;
             const requireLogin = document.getElementById('sec-require-login').checked;
-            if (!newAdminUser || !newKasirUser) {
-                showToast('Username Admin maupun User Kasir tidak boleh kosong!', 'error');
+
+            if (!newAdminUser) {
+                showToast('Username Admin tidak boleh kosong!', 'error');
                 return;
             }
-            if (newAdminUser.toLowerCase() === newKasirUser.toLowerCase()) {
+            if (typeof getCashiers === 'function' && getCashiers().some(c => c.username.toLowerCase() === newAdminUser.toLowerCase())) {
                 showToast('Username Admin dan User Kasir harus berbeda!', 'error');
                 return;
             }
@@ -2698,29 +2736,18 @@ async function cetakStrukPelanggan(id){
                 }
                 db.settings.adminPass = newAdminPass;
             }
-            if (newKasirPass || confirmKasirPass) {
-                if (newKasirPass.length < 4) {
-                    showToast('Password baru User Kasir minimal 4 karakter!', 'error');
-                    return;
-                }
-                if (newKasirPass !== confirmKasirPass) {
-                    showToast('Konfirmasi password baru User Kasir tidak cocok!', 'error');
-                    return;
-                }
-                db.settings.kasirPass = newKasirPass;
-            }
+
             db.settings.adminUser = newAdminUser;
-            db.settings.kasirUser = newKasirUser;
             db.settings.kasirEnabled = kasirEnabled;
             db.settings.requireLogin = requireLogin;
             saveDB();
-            document.getElementById('sec-admin-pass').value = '';
-            document.getElementById('sec-admin-pass-confirm').value = '';
-            document.getElementById('sec-kasir-pass').value = '';
-            document.getElementById('sec-kasir-pass-confirm').value = '';
+
+            document.getElementById('sec-pass').value = '';
+            document.getElementById('sec-pass-confirm').value = '';
             applyRolePermissions();
             showToast('Pengaturan Akun Admin & User Kasir berhasil disimpan!', 'success');
         }
+
 // ==================== PENGINGAT BELUM BAYAR TIAP TANGGAL 25 ====================
 function getUnpaidCurrentAndPastBills() {
     const curPeriod = getCurrentYearMonth();
@@ -5417,15 +5444,14 @@ function buildReceiptWhatsAppText(tx) {
             URL.revokeObjectURL(url);
         }
         // ==================== 8. PENGATURAN & BACKUP / RESTORE ====================
-        function renderSettings() {
+               function renderSettings() {
             document.getElementById('set-biz-name').value = db.settings.bizName;
             document.getElementById('set-biz-address').value = db.settings.bizAddress;
             document.getElementById('set-biz-phone').value = db.settings.bizPhone;
             document.getElementById('set-paper-size').value = db.settings.paperSize || '58mm';
             document.getElementById('set-biz-payinfo').value = db.settings.paymentInfo || 'BCA 1234567890 a.n Admin Net / Tunai ke Kasir';
             document.getElementById('set-biz-footer').value = db.settings.footerNote;
-            document.getElementById('sec-admin-user').value = db.settings.adminUser || 'admin';
-            document.getElementById('sec-kasir-user').value = db.settings.kasirUser || 'kasir';
+            document.getElementById('sec-user').value = db.settings.adminUser || 'admin';
             document.getElementById('sec-kasir-enabled').checked = db.settings.kasirEnabled !== false;
             document.getElementById('sec-require-login').checked = db.settings.requireLogin !== false;          
             const hostname = window.location.hostname || 'localhost';
