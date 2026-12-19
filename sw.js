@@ -28,6 +28,9 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const url = event.request.url;
 
+  // Hanya GET yang boleh lewat cache
+  if (event.request.method !== 'GET') return;
+
   // Jangan cache Supabase / API / Cloud
   if (
     url.includes('supabase.co') ||
@@ -37,44 +40,25 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Navigasi: index tetap index, nota tetap nota
+  // Halaman: online ambil terbaru, offline ambil cache halaman itu sendiri
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request).catch(async () => {
-        const cache = await caches.open(OFFLINE_CACHE);
-        const urlObj = new URL(event.request.url);
-
-        // Kalau yang dibuka nota.html, kembalikan nota.html dari cache
-        if (urlObj.pathname.includes('nota')) {
-          return (await cache.match('./nota.html')) || (await cache.match('./index.html'));
-        }
-        return (await cache.match('./index.html')) || (await cache.match('./'));
+        const cached = await caches.match(event.request, { ignoreSearch: true });
+        return cached || caches.match('./index.html');
       })
     );
     return;
   }
 
-  // File lain + CDN library: cache dulu, kalau belum ada ambil dari internet lalu simpan
+  // File lain: cache dulu, kalau belum ada ambil online lalu simpan
   event.respondWith(
     caches.match(event.request).then(cached => {
       if (cached) return cached;
-
       return fetch(event.request).then(response => {
-        // Simpan library CDN ke cache biar offline berikutnya bisa cetak
-        if (
-          response &&
-          response.status === 200 &&
-          (
-            url.includes('cdn.') ||
-            url.includes('cdnjs.') ||
-            url.includes('unpkg.') ||
-            url.includes('jsdelivr.')
-          )
-        ) {
-          const clone = response.clone();
-          caches.open(OFFLINE_CACHE).then(cache => {
-            cache.put(event.request, clone);
-          });
+        if (response && (response.ok || response.type === 'opaque')) {
+          const copy = response.clone();
+          caches.open(OFFLINE_CACHE).then(cache => cache.put(event.request, copy));
         }
         return response;
       });
