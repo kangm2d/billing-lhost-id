@@ -5389,7 +5389,7 @@ function buildReceiptWhatsAppText(tx) {
     if (unpaidBills.length > 1) {
         msg += '*Total Keseluruhan (' + unpaidBills.length + ' Bulan): ' + formatRupiah(totalRem) + '*\n';
     }
-    msg += 'Sekedar Mengingatkan !- Mohon segera melakukan pembayaran agar layanan internet tetap lancar. Terima kasih atas kerjasamanya.';
+    msg += 'Sekedar Mengingatkan !- Mohon segera melakukan pembayaran agar layanan internet tetap lancar. Kalau status sudah LUNAS mohon konfirmasi ya, Terima kasih atas kerjasamanya.';
     const phone = formatPhoneForWA(cust.phone);
     window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg), '_blank');
 }
