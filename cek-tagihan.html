@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cek Tagihan Pelanggan - lhost.wifi.id</title>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #f1f5f9; margin: 0; padding: 16px; color: #1e293b; }
+    .container { max-width: 460px; margin: 20px auto; background: #fff; border-radius: 14px; padding: 24px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); }
+    .brand { font-size: 12px; font-weight: 700; color: #2563eb; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+    h2 { margin: 0 0 6px; color: #0f172a; font-size: 20px; }
+    p.sub { margin: 0 0 20px; color: #64748b; font-size: 13px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    input { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; margin-bottom: 14px; }
+    input[type="password"] { letter-spacing: 4px; font-weight: 700; }
+    button { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-wa { background: #16a34a; color: #fff; margin-top: 10px; }
+    .btn-struk { background: #0f172a; color: #fff; margin-top: 10px; }
+    .btn-secondary { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; margin-top: 16px; font-size: 13px; padding: 10px; }
+    .btn-logout { background: #e2e8f0; color: #334155; margin-top: 10px; font-size: 13px; padding: 10px; }
+    .card-tagihan { border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-top: 12px; background: #f8fafc; }
+    .info-rek { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 12px; font-size: 13px; color: #1e40af; margin-bottom: 14px; }
+    .box-ubah-pin { border: 1px solid #cbd5e1; border-radius: 10px; padding: 16px; margin-top: 14px; background: #f8fafc; }
+    .row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+    .badge { padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+    .lunas { background: #dcfce7; color: #166534; }
+    .belum { background: #fee2e2; color: #991b1b; }
+    .alert { padding: 10px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; display: none; }
+    .alert-error { color: #dc2626; background: #fef2f2; border: 1px solid #fecaca; }
+    .alert-success { color: #166534; background: #dcfce7; border: 1px solid #bbf7d0; }
+    .helper-link { display: block; text-align: center; margin-top: 14px; font-size: 12px; color: #64748b; text-decoration: none; }
+    .helper-link span { color: #2563eb; font-weight: 600; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- FORM LOGIN PELANGGAN -->
+  <div id="loginBox">
+    <div class="brand" id="brandLogin">lhost.wifi.id</div>
+    <h2>Portal Pelanggan WiFi</h2>
+    <p class="sub">Masukkan ID Pelanggan / Nomor WhatsApp beserta PIN dari Admin Pusat untuk melihat tagihan dan struk.</p>
+    
+    <div id="errorMsg" class="alert alert-error"></div>
+    
+    <label for="identitas">ID Pelanggan / Nomor WhatsApp</label>
+    <input type="text" id="identitas" placeholder="Contoh: 1 atau 08123456789" autocomplete="username">
+    
+    <label for="pinPelanggan">PIN Keamanan (6 Digit)</label>
+    <input type="password" id="pinPelanggan" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="current-password">
+    
+    <button class="btn-primary" id="btnMasuk" onclick="cekTagihan()">Masuk & Cek Tagihan</button>
+    
+    <a href="#" class="helper-link" onclick="mintaPinAdmin(event)">Lupa atau belum punya PIN? <span>Minta PIN ke Admin Pusat</span></a>
+  </div>
+
+  <!-- DASHBOARD TAGIHAN PELANGGAN -->
+  <div id="dashboardBox" class="hidden">
+    <div class="brand" id="brandDash">lhost.wifi.id</div>
+    <h2 id="namaPelanggan">Nama Pelanggan</h2>
+    <p class="sub" id="infoPelanggan">ID: - | Paket: -</p>
+
+    <div class="info-rek" id="boxRekening"></div>
+
+    <div id="daftarTagihan"></div>
+
+    <button class="btn-secondary" onclick="toggleFormPin()">Ubah PIN Keamanan</button>
+
+    <div id="formUbahPin" class="box-ubah-pin hidden">
+      <div id="pinMsg" class="alert"></div>
+
+      <label for="pinLama">PIN Lama (6 Digit)</label>
+      <input type="password" id="pinLama" inputmode="numeric" maxlength="6" placeholder="••••••">
+
+      <label for="pinBaru">PIN Baru (6 Digit)</label>
+      <input type="password" id="pinBaru" inputmode="numeric" maxlength="6" placeholder="••••••">
+
+      <label for="konfirmasiPinBaru">Ulangi PIN Baru</label>
+      <input type="password" id="konfirmasiPinBaru" inputmode="numeric" maxlength="6" placeholder="••••••">
+
+      <button class="btn-primary" id="btnSimpanPin" onclick="simpanPinBaru()">Simpan PIN Baru</button>
+    </div>
+
+    <button class="btn-logout" onclick="keluar()">Keluar / Ganti Akun</button>
+  </div>
+</div>
+
+<script>
+  // KONFIGURASI PORTAL PELANGGAN
+  const SUPABASE_URL_PEL = "https://zeqrlotoxdznitelirge.supabase.co";
+  const SUPABASE_KEY_PEL = "sb_publishable_PkgdLNk1ZkkYN4QK8iflMw_XfqHPeQK";
+  const NAMA_USAHA_PEL = "lhost.wifi.id";
+  let NO_ADMIN_PEL = "0812-xxxx-xxxx";
+  let REKENING_PEL = "BRI - xxxx-xxxx";
+  let WA_ADMIN_PEL = "62823-xxxx-xxxx";
+
+  const sbPel = supabase.createClient(SUPABASE_URL_PEL, SUPABASE_KEY_PEL);
+  let pelangganAktif = null;
+
+  document.getElementById('brandLogin').textContent = NAMA_USAHA_PEL;
+  document.getElementById('brandDash').textContent = NAMA_USAHA_PEL;
+  document.getElementById('boxRekening').innerHTML =
+    `<strong>Info Pembayaran Transfer:</strong><br>${REKENING_PEL}<br><small>Admin CS: ${NO_ADMIN_PEL}</small>`;
+
+  function formatWa62(nomor) {
+    let bersih = String(nomor || "").replace(/\D/g, "");
+    if (bersih.startsWith("0")) bersih = "62" + bersih.slice(1);
+    else if (bersih.startsWith("8")) bersih = "62" + bersih;
+    return bersih;
+  }
+
+  function formatRupiah(angka) {
+    return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+  }
+
+  function mintaPinAdmin(e) {
+    e.preventDefault();
+    const identitas = document.getElementById('identitas').value.trim() || '-';
+    const teks = encodeURIComponent(
+      `Halo Admin ${NAMA_USAHA_PEL}, saya pelanggan WiFi ingin meminta/reset PIN akses portal tagihan.\nID / No. HP: ${identitas}`
+    );
+    window.open(`https://wa.me/{formatWa62(WA_ADMIN_PEL)}?text=${teks}`, '_blank');
+  }
+
+    // Mengubah nominal rupiah menjadi format ribuan (atau 'n...' jika ada ratusan) sesuai fungsi dariRibu() di nota.html
+  function keFormatRibuNota(angka) {
+    const num = Number(angka || 0);
+    if (num > 0 && num % 1000 === 0) {
+      return String(num / 1000);
+    }
+    return 'n' + num;
+  }
+
+  // Mengubah timestamp database (ISO) menjadi format DDMMYYYYHHMM sesuai formatTgl() di nota.html
+  function keFormatTglNota(isoDate) {
+    const d = isoDate ? new Date(isoDate) : new Date();
+    if (isNaN(d.getTime())) return '-';
+    const pad = (n) => String(n).padStart(2, '0');
+    return (
+      pad(d.getDate()) +
+      pad(d.getMonth() + 1) +
+      d.getFullYear() +
+      pad(d.getHours()) +
+      pad(d.getMinutes())
+    );
+  }
+
+  function bukaStrukDigital(pelanggan, item) {
+    const nominal = Number(item.nominal || pelanggan.harga || 0);
+    const hargaPaket = Number(pelanggan.harga || nominal);
+
+    // Susunan 11 elemen (parts[0] s/d parts[10]) persis seperti pembaca di nota.html
+    const parts = [
+      (pelanggan.nama || '-').replace(/~/g, ' '),          // parts[0]: Nama Pelanggan
+      (pelanggan.alamat || pelanggan.zona || '-').replace(/~/g, ' '), // parts[1]: Alamat
+      String(item.id || '001'),                            // parts[2]: No. Struk (otomatis jadi INV-...)
+      keFormatTglNota(item.created_at),                    // parts[3]: Tanggal & Jam
+      (item.bulan || '-').replace(/~/g, ' '),              // parts[4]: Periode
+      (pelanggan.paket || '-').replace(/~/g, ' '),         // parts[5]: Jenis Paket (otomatis diawali "Paket ")
+      keFormatRibuNota(hargaPaket),                        // parts[6]: Harga Paket
+      keFormatRibuNota(nominal),                           // parts[7]: Total Bayar
+      'B',                                                 // parts[8]: Metode Bayar ('B' = Transfer, 'T' = Tunai)
+      '0',                                                 // parts[9]: Sisa (Rp 0)
+      '1'                                                  // parts[10]: Status ('1' = LUNAS)
+    ];
+
+    const qString = parts.join('~');
+    window.open(`nota.html?q=${encodeURIComponent(qString)}`, '_blank');
+  }
+
+  async function cekTagihan() {
+    const input = document.getElementById('identitas').value.trim();
+    const pinInput = document.getElementById('pinPelanggan').value.trim();
+    const errorMsg = document.getElementById('errorMsg');
+    const btn = document.getElementById('btnMasuk');
+
+    errorMsg.style.display = 'none';
+    if (!input || !pinInput) {
+      errorMsg.textContent = 'Harap isi ID Pelanggan / Nomor WhatsApp dan PIN keamanan Anda.';
+      errorMsg.style.display = 'block';
+      return;
+    }
+
+    btn.textContent = 'Memverifikasi akun & PIN...';
+    btn.disabled = true;
+
+    try {
+      const { data: hasil, error } = await sbPel.rpc('cek_tagihan_pelanggan', {
+        p_identitas: input,
+        p_pin: pinInput
+      });
+
+      if (error) throw new Error('Gagal terhubung ke server kasir. Pastikan URL & Key Supabase sudah benar.');
+      if (hasil.status !== 'ok') throw new Error(hasil.message);
+
+      pelangganAktif = hasil.pelanggan;
+      tampilkanDashboard(hasil.pelanggan, hasil.tagihan || []);
+    } catch (err) {
+      errorMsg.textContent = err.message;
+      errorMsg.style.display = 'block';
+    } finally {
+      btn.textContent = 'Masuk & Cek Tagihan';
+      btn.disabled = false;
+    }
+  }
+
+  function tampilkanDashboard(pelanggan, tagihanList) {
+    document.getElementById('loginBox').classList.add('hidden');
+    document.getElementById('dashboardBox').classList.remove('hidden');
+
+    document.getElementById('namaPelanggan').textContent = pelanggan.nama || 'Pelanggan';
+    document.getElementById('infoPelanggan').textContent = `ID: #${pelanggan.id} • Paket: ${pelanggan.paket || '-'} • Zona: ${pelanggan.zona || '-'}`;
+
+    const container = document.getElementById('daftarTagihan');
+    container.innerHTML = '';
+
+    if (tagihanList.length === 0) {
+      container.innerHTML = '<p style="font-size:13px;color:#64748b;">Belum ada riwayat tagihan.</p>';
+      return;
+    }
+
+    tagihanList.forEach(item => {
+      const isLunas = (item.status || '').toUpperCase() === 'LUNAS';
+      const nominalTagihan = item.nominal || pelanggan.harga || 0;
+      const pesanWA = encodeURIComponent(
+        `Halo Admin ${NAMA_USAHA_PEL}, saya ingin konfirmasi pembayaran WiFi:\n` +
+        `ID Pelanggan: #${pelanggan.id}\n` +
+        `Nama: ${pelanggan.nama}\n` +
+        `Bulan: ${item.bulan || '-'}\n` +
+        `Total: ${formatRupiah(nominalTagihan)}`
+      );
+
+      const card = document.createElement('div');
+      card.className = 'card-tagihan';
+      card.innerHTML = `
+        <div class="row">
+          <strong>Bulan ${item.bulan || '-'}</strong>
+          <span class="badge ${isLunas ? 'lunas' : 'belum'}">${isLunas ? 'LUNAS' : 'BELUM BAYAR'}</span>
+        </div>
+        <div class="row"><span>Paket</span><span>${pelanggan.paket || '-'}</span></div>
