@@ -651,6 +651,52 @@
         <span class="text-base leading-none">🧾</span>
         <span class="label-supa max-w-0 opacity-0 overflow-hidden whitespace-nowrap transition-all duration-300">Buat Tagihan Bulan Ini</span>
       </button>
+	  
+	  <!-- Contoh Tombol di Tabel Daftar Pelanggan Admin Pusat -->
+<button onclick="buatDanKirimPin('PLG001', 'Budi Santoso', '08123456789')">
+  🔑 Buat & Kirim PIN
+</button>
+
+<script>
+    // Ganti dengan alamat GitHub Pages Anda (tempat file cek-tagihan.html diunggah)
+  const URL_PORTAL_PELANGGAN = 'https://github.io';
+
+  async function buatDanKirimPin(noHp, namaPelanggan) {
+    const hpBersih = formatWa62(noHp);
+    if (!hpBersih) {
+      alert('Nomor WhatsApp pelanggan tidak valid.');
+      return;
+    }
+
+    const pinBaru = Math.floor(100000 + Math.random() * 900000).toString();
+
+    const { data, error } = await sbPel
+      .from('pelanggan')
+      .update({ pin: pinBaru })
+      .eq('hp', hpBersih)
+      .select('id, nama')
+      .single();
+
+    if (error || !data) {
+      alert('Gagal menyimpan PIN ke server: ' + (error ? error.message : 'Pastikan data pelanggan sudah tersinkron ke Supabase.'));
+      return;
+    }
+
+    const pesan = encodeURIComponent(
+      `Halo *${data.nama || namaPelanggan}*,\n\n` +
+      `Berikut akses *Portal Cek Tagihan & Struk Digital* LHOST.WIFI.ID:\n` +
+      `• Link Portal : ${URL_PORTAL_PELANGGAN}\n` +
+      `• ID / No. HP : *${hpBersih}* (atau ID *${data.id}*)\n` +
+      `• PIN Akses   : *${pinBaru}*\n\n` +
+      `_Simpan PIN ini dan Anda dapat menggantinya sendiri di dalam portal._`
+    );
+
+    alert(`PIN baru (${pinBaru}) berhasil disimpan! Mengarahkan ke WhatsApp pelanggan...`);
+    window.open(`https://wa.me/{hpBersih}?text=${pesan}`, '_blank');
+  }
+</script>
+
+	  
     </div>
   </div>
   <div id="supaPelangganList" class="space-y-2">
@@ -2064,6 +2110,7 @@
                                 const tabName = visible ? visible.id.replace('tab-', '') : 'dashboard';
                                 if (typeof switchTab === 'function') switchTab(tabName);
                             } catch (e) {}
+							  try { if (typeof syncKasirToSupabase === 'function') syncKasirToSupabase(); } catch (e) {}
                             setTimeout(() => { isApplyingCloud = false; updateCloudStatus('Sync Cloud: Tersinkron dari perangkat lain', true); }, 500);
                         }
                     } catch (e) { console.error('Cloud apply error', e); isApplyingCloud = false; }
@@ -2289,6 +2336,7 @@
                 idbPutDB(json);
                 updateDualStorageStatus();
                 pushToCloud();
+				if (typeof syncKasirToSupabase === 'function') syncKasirToSupabase();
             } catch (err) {
                 console.error('Gagal menyimpan database:', err);
                 showToast('Penyimpanan penuh / gagal simpan! Segera Download Backup JSON.', 'error');
@@ -2390,7 +2438,6 @@ function tampilkanTagihanPelanggan(){ const list=document.getElementById('pelTag
 async function cekStatusBayarPelanggan(){ const el=document.getElementById('pelInfoBayar'); el.textContent='Mengecek ke server... ⏳'; await renderPelangganTagihan(true); const belum=(dataTagihanPelanggan||[]).filter(x=>x.status!=='LUNAS'); const total=belum.reduce((s,x)=>s+Number(x.nominal||0),0); el.textContent = belum.length ? ('⚠️ Masih ada '+belum.length+' tagihan belum bayar, total Rp '+total.toLocaleString('id-ID')+'. Silakan transfer lalu upload bukti.') : '✅ Semua tagihan sudah LUNAS. Terima kasih!'; }
 async function renderPelangganTagihan(cekUlang){ const pl=getPelangganSession(); const list=document.getElementById('pelTagihanList'); if(!pl){ list.innerHTML=''; return; } if(!supaPelangganSiap()){ list.innerHTML='<div class="bg-white rounded-2xl border p-4 text-sm text-rose-600 font-semibold">⚠️ Config Supabase pelanggan belum diisi. Hubungi Admin.</div>'; return; } list.innerHTML='<div class="bg-white rounded-2xl border p-4 text-sm text-slate-500">Memuat tagihan...</div>'; try{ const {data:tag,error}=await sbPel.from('tagihan').select('*').eq('pelanggan_id',pl.id).order('id',{ascending:false}); if(error) throw error; dataTagihanPelanggan=tag||[]; tampilkanTagihanPelanggan(); return; }catch(e){ list.innerHTML='<div class="bg-white rounded-2xl border p-4 text-sm text-rose-600">Gagal memuat tagihan: '+escapeHtml(e.message||String(e))+'</div>'; } }
 async function uploadBuktiPelanggan(id){ const f=document.getElementById('file-pel-'+id); if(!f||!f.files[0]) return alert('Pilih foto bukti dulu'); const r=new FileReader(); r.onload=async function(){ const {error}=await sbPel.from('tagihan').update({bukti:r.result}).eq('id',id); if(error) alert(error.message); else { alert('Bukti terkirim! Tunggu Admin ACC.'); renderPelangganTagihan(); } }; r.readAsDataURL(f.files[0]); }
-async function cetakStrukPelanggan(id){ const pl=getPelangganSession(); if(!pl||!window.jspdf){ alert('Struk belum bisa dibuat (jsPDF belum termuat).'); return; } const {data:t}=await sbPel.from('tagihan').select('*').eq('id',id).maybeSingle(); if(!t) return; const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:'mm', format:[80, 200]}); doc.setFontSize(18); doc.setFont('helvetica','bold'); doc.text('STRUK PEMBAYARAN INTERNET',105,20,{align:'center'}); doc.setFontSize(11); doc.setFont('helvetica','normal'); doc.text(NAMA_USAHA_PEL+' - Grabagan, Tuban',105,28,{align:'center'}); doc.text('----------------------------------------',105,34,{align:'center'}); doc.setFontSize(12); doc.text('No. Invoice : INV-'+t.id+'-'+new Date().getFullYear(),20,48); doc.text('Nama       : '+pl.nama,20,56); doc.text('Periode    : '+t.bulan,20,64); doc.text('Layanan    : Internet PPPoE',20,72); doc.text('Tanggal    : '+new Date().toLocaleDateString('id-ID'),20,80); doc.setFont('helvetica','bold'); doc.text('Total Bayar : Rp '+Number(t.nominal||0).toLocaleString('id-ID'),20,94); doc.setFont('helvetica','normal'); doc.text('Catatan     : *Sudah Termasuk Pajak*',20,102); doc.text('----------------------------------------',105,110,{align:'center'}); doc.text('Status : LUNAS',20,118); doc.text('Terima kasih sudah membayar tepat waktu.',20,126); doc.setFontSize(10); doc.text('Hubungi Admin: '+NO_ADMIN_PEL+' | '+NAMA_USAHA_PEL,105,145,{align:'center'}); doc.save('Struk-'+pl.nama+'-'+t.bulan+'.pdf'); }
 async function cetakStrukPelanggan(id){
   const pl = getPelangganSession();
   if(!pl || !window.jspdf){ alert('Struk belum bisa dibuat (jsPDF belum termuat).'); return; }
@@ -5379,7 +5426,7 @@ function buildReceiptWhatsAppText(tx) {
     }
     const firstBill = unpaidBills[0];
     const singleRem = Math.max(0, firstBill.amount - firstBill.paidAmount);
-    let msg = 'Halo Yth. Bapak/Ibu pelanggan setia : *' + cust.name + '*,\n' +
+    let msg = 'Hallo Yth. Bapak/Ibu pelanggan setia : *' + cust.name + '*,\n' +
               'Kami dari *' + db.settings.bizName + '*,\n' +
 			  'Menginformasikan tagihan internet WiFi Anda:\n' +
               '• Periode : ' + periodeText + '\n' +
