@@ -652,8 +652,8 @@
         <span class="label-supa max-w-0 opacity-0 overflow-hidden whitespace-nowrap transition-all duration-300">Buat Tagihan Bulan Ini</span>
       </button>
 	  
-	  <!-- Contoh Tombol di Tabel Daftar Pelanggan Admin Pusat -->
-<button onclick="buatDanKirimPin('PLG001', 'Budi Santoso', '08123456789')">
+	 <!-- Contoh Tombol di Tabel Daftar Pelanggan Admin Pusat -->
+<button onclick="buatDanKirimPin('${p.hp}', '${p.nama}', '${p.paket || '-'}', ${p.harga || 0}, '${p.alamat || '-'}')">
   🔑 Buat & Kirim PIN
 </button>
 
