@@ -659,9 +659,8 @@
 
 <script>
     // Ganti dengan alamat GitHub Pages Anda (tempat file cek-tagihan.html diunggah)
-  const URL_PORTAL_PELANGGAN = 'https://kangm2d.github.io/billing-lhost-id/cek-tagihan.html';
-
-  async function buatDanKirimPin(noHp, namaPelanggan) {
+    const URL_PORTAL_PELANGGAN = 'https://kangm2d.github.io/billing-lhost-id/cek-tagihan.html';
+  async function buatDanKirimPin(noHp, namaPelanggan, paketPelanggan = '-', hargaPelanggan = 0, alamatPelanggan = '-') {
     const hpBersih = formatWa62(noHp);
     if (!hpBersih) {
       alert('Nomor WhatsApp pelanggan tidak valid.');
@@ -670,17 +669,31 @@
 
     const pinBaru = Math.floor(100000 + Math.random() * 900000).toString();
 
+    // Gunakan UPSERT: jika pelanggan belum ada di Supabase, otomatis dibuatkan + langsung isi PIN
     const { data, error } = await sbPel
       .from('pelanggan')
-      .update({ pin: pinBaru })
-      .eq('hp', hpBersih)
+      .upsert(
+        {
+          hp: hpBersih,
+          nama: namaPelanggan || 'Pelanggan',
+          paket: paketPelanggan,
+          harga: Number(hargaPelanggan || 0),
+          alamat: alamatPelanggan,
+          status: 'AKTIF',
+          pin: pinBaru
+        },
+        { onConflict: 'hp' }
+      )
       .select('id, nama')
-      .single();
+      .maybeSingle();
 
     if (error || !data) {
-      alert('Gagal menyimpan PIN ke server: ' + (error ? error.message : 'Pastikan data pelanggan sudah tersinkron ke Supabase.'));
+      alert('Gagal menyimpan PIN ke server: ' + (error ? error.message : 'Periksa koneksi atau policy RLS Supabase.'));
       return;
     }
+
+    // Sekaligus jalankan sync tagihan di latar belakang agar riwayat tagihannya ikut terunggah
+    if (typeof syncKasirToSupabase === 'function') syncKasirToSupabase();
 
     const pesan = encodeURIComponent(
       `Halo *${data.nama || namaPelanggan}*,\n\n` +
@@ -695,8 +708,6 @@
     window.open(`https://wa.me/{hpBersih}?text=${pesan}`, '_blank');
   }
 </script>
-
-	  
     </div>
   </div>
   <div id="supaPelangganList" class="space-y-2">
