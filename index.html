@@ -651,63 +651,9 @@
         <span class="text-base leading-none">🧾</span>
         <span class="label-supa max-w-0 opacity-0 overflow-hidden whitespace-nowrap transition-all duration-300">Buat Tagihan Bulan Ini</span>
       </button>
-	  
-	 <!-- Contoh Tombol di Tabel Daftar Pelanggan Admin Pusat -->
-<button onclick="buatDanKirimPin('${p.hp}', '${p.nama}', '${p.paket || '-'}', ${p.harga || 0}, '${p.alamat || '-'}')">
+<button type="button" data-hp="${p.hp || ''}" data-nama="${p.nama || ''}" onclick="prosesTombolPin(this)">
   🔑 Buat & Kirim PIN
 </button>
-
-<script>
-    // Ganti dengan alamat GitHub Pages Anda (tempat file cek-tagihan.html diunggah)
-    const URL_PORTAL_PELANGGAN = 'https://kangm2d.github.io/billing-lhost-id/cek-tagihan.html';
-  async function buatDanKirimPin(noHp, namaPelanggan, paketPelanggan = '-', hargaPelanggan = 0, alamatPelanggan = '-') {
-    const hpBersih = formatWa62(noHp);
-    if (!hpBersih) {
-      alert('Nomor WhatsApp pelanggan tidak valid.');
-      return;
-    }
-
-    const pinBaru = Math.floor(100000 + Math.random() * 900000).toString();
-
-    // Gunakan UPSERT: jika pelanggan belum ada di Supabase, otomatis dibuatkan + langsung isi PIN
-    const { data, error } = await sbPel
-      .from('pelanggan')
-      .upsert(
-        {
-          hp: hpBersih,
-          nama: namaPelanggan || 'Pelanggan',
-          paket: paketPelanggan,
-          harga: Number(hargaPelanggan || 0),
-          alamat: alamatPelanggan,
-          status: 'AKTIF',
-          pin: pinBaru
-        },
-        { onConflict: 'hp' }
-      )
-      .select('id, nama')
-      .maybeSingle();
-
-    if (error || !data) {
-      alert('Gagal menyimpan PIN ke server: ' + (error ? error.message : 'Periksa koneksi atau policy RLS Supabase.'));
-      return;
-    }
-
-    // Sekaligus jalankan sync tagihan di latar belakang agar riwayat tagihannya ikut terunggah
-    if (typeof syncKasirToSupabase === 'function') syncKasirToSupabase();
-
-    const pesan = encodeURIComponent(
-      `Halo *${data.nama || namaPelanggan}*,\n\n` +
-      `Berikut akses *Portal Cek Tagihan & Struk Digital* LHOST.WIFI.ID:\n` +
-      `• Link Portal : ${URL_PORTAL_PELANGGAN}\n` +
-      `• ID / No. HP : *${hpBersih}* (atau ID *${data.id}*)\n` +
-      `• PIN Akses   : *${pinBaru}*\n\n` +
-      `_Simpan PIN ini dan Anda dapat menggantinya sendiri di dalam portal._`
-    );
-
-    alert(`PIN baru (${pinBaru}) berhasil disimpan! Mengarahkan ke WhatsApp pelanggan...`);
-    window.open(`https://wa.me/{hpBersih}?text=${pesan}`, '_blank');
-  }
-</script>
     </div>
   </div>
   <div id="supaPelangganList" class="space-y-2">
@@ -6171,5 +6117,115 @@ function buildReceiptWhatsAppText(tx) {
   }
 </script>
 <span id="offline_status_badge" style="display:none; padding:4px 10px; border-radius:999px; color:#fff; font-size:12px; font-weight:600;">OFFLINE</span>
+<script>
+    // Ganti dengan alamat GitHub Pages Anda (tempat file cek-tagihan.html diunggah)
+    const URL_PORTAL_PELANGGAN = 'https://kangm2d.github.io/billing-lhost-id/cek-tagihan.html';
+  // Ambil nomor HP dari objek pelanggan apa pun nama propertinya di kasir
+  function ambilHpPelanggan(p) {
+    if (!p) return '';
+    return p.hp || p.no_hp || p.phone || p.telp || p.telepon || p.wa || p.whatsapp || '';
+  }
+
+  async function eksekusiBuatDanKirimPin(noHp, namaPelanggan, paketPelanggan, hargaPelanggan, alamatPelanggan) {
+    const hpBersih = formatWa62(noHp);
+    if (!hpBersih || hpBersih.length < 10) {
+      alert('Nomor WhatsApp tidak valid (' + (noHp || 'kosong') + '). Masukkan angka nomor HP aktif, contoh: 081234567890');
+      return;
+    }
+
+    const pinBaru = Math.floor(100000 + Math.random() * 900000).toString();
+
+    const { data, error } = await sbPel
+      .from('pelanggan')
+      .upsert(
+        {
+          hp: hpBersih,
+          nama: namaPelanggan || 'Pelanggan',
+          paket: paketPelanggan || '-',
+          harga: Number(hargaPelanggan || 0),
+          alamat: alamatPelanggan || '-',
+          status: 'AKTIF',
+          pin: pinBaru
+        },
+        { onConflict: 'hp' }
+      )
+      .select('id, nama');
+
+    if (error) {
+      alert('Error Supabase: ' + error.message);
+      return;
+    }
+
+    if (!data || data.length === 0) {
+      alert('Data ditolak RLS Supabase. Pastikan x-kasir-key di sbPel sama dengan SQL Policy.');
+      return;
+    }
+
+    const row = data[0];
+    if (typeof syncKasirToSupabase === 'function') syncKasirToSupabase();
+
+    const pesan = encodeURIComponent(
+      'Halo *' + (row.nama || namaPelanggan) + '*,\n\n' +
+      'Berikut akses *Portal Cek Tagihan & Struk Digital* LHOST.WIFI.ID:\n' +
+      '• Link Portal : ' + URL_PORTAL_PELANGGAN + '\n' +
+      '• ID / No. HP : *' + hpBersih + '* (atau ID *' + row.id + '*)\n' +
+      '• PIN Akses   : *' + pinBaru + '*\n\n' +
+      '_Simpan PIN ini dan Anda dapat menggantinya sendiri di dalam portal._'
+    );
+
+    alert('PIN baru (' + pinBaru + ') berhasil disimpan! Mengarahkan ke WhatsApp pelanggan...');
+    window.open('https://wa.me/' + hpBersih + '?text=' + pesan, '_blank');
+  }
+
+  // Untuk Tombol Opsi A (Tombol tunggal di halaman admin)
+  async function bukaModalBuatPin() {
+    const input = prompt('Masukkan Nomor WhatsApp atau Nama Pelanggan yang ingin dibuatkan PIN:');
+    if (!input || !input.trim()) return;
+
+    const kataKunci = input.trim().toLowerCase();
+    const daftar = (window.db && (db.customers || db.pelanggan)) || [];
+    const ketemu = daftar.find(p =>
+      String(ambilHpPelanggan(p)).includes(kataKunci) ||
+      String(p.nama || p.name || '').toLowerCase().includes(kataKunci)
+    );
+
+    if (ketemu) {
+      let hpKetemu = ambilHpPelanggan(ketemu);
+      // Jika data pelanggan ketemu tapi nomor HP-nya kosong di kasir, minta input manual
+      if (!formatWa62(hpKetemu)) {
+        hpKetemu = prompt('Pelanggan "' + (ketemu.nama || ketemu.name) + '" ditemukan, tapi nomor WA-nya belum diisi. Masukkan nomor WA:') || '';
+      }
+      await eksekusiBuatDanKirimPin(
+        hpKetemu,
+        ketemu.nama || ketemu.name,
+        ketemu.paket,
+        ketemu.harga || ketemu.tarif,
+        ketemu.alamat
+      );
+    } else {
+      const namaManual = prompt('Data belum ada di kasir. Masukkan Nama Pelanggan untuk didaftarkan langsung:') || 'Pelanggan';
+      await eksekusiBuatDanKirimPin(input.trim(), namaManual, '-', 0, '-');
+    }
+  }
+
+  // Untuk Tombol Opsi B (Jika dipasang di dalam perulangan tabel)
+  async function prosesTombolPin(btn) {
+    const noHp = btn.getAttribute('data-hp');
+    const nama = btn.getAttribute('data-nama');
+    // Jika atribut data-hp ternyata kosong/mentah, alihkan otomatis ke modal input
+    if (!noHp || noHp.includes('${')) {
+      return bukaModalBuatPin();
+    }
+    const teksAsli = btn.innerHTML;
+    btn.innerHTML = '⏳...';
+    btn.disabled = true;
+    try {
+      await eksekusiBuatDanKirimPin(noHp, nama, '-', 0, '-');
+    } finally {
+      btn.innerHTML = teksAsli;
+      btn.disabled = false;
+    }
+  }
+</script>
 </body>
 </html>
