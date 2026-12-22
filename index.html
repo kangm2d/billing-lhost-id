@@ -652,7 +652,7 @@
         <span class="label-supa max-w-0 opacity-0 overflow-hidden whitespace-nowrap transition-all duration-300">Buat Tagihan Bulan Ini</span>
       </button>
 <button type="button" data-hp="${p.hp || ''}" data-nama="${p.nama || ''}" onclick="prosesTombolPin(this)">
-  🔑 Buat & Kirim PIN
+  🔑 PIN
 </button>
     </div>
   </div>
@@ -6226,6 +6226,195 @@ function buildReceiptWhatsAppText(tx) {
       btn.disabled = false;
     }
   }
+</script>
+	<script>
+(function(){
+  var URL_PEL = "https://zeqrlotoxdznitelirge.supabase.co";
+  var KEY_PEL = "sb_publishable_PkgdLNk1ZkkYN4QK8iflMw_XfqHPeQK";
+  var sedang = false, timer = null;
+
+  function ambil(o, nama){
+    for (var i=0;i<nama.length;i++){
+      var v = o && o[nama[i]];
+      if (v !== undefined && v !== null && v !== '') return v;
+    }
+    return '';
+  }
+  function daftar(nama){
+    try{
+      for (var i=0;i<nama.length;i++)
+        if (typeof db !== 'undefined' && Array.isArray(db[nama[i]])) return db[nama[i]];
+    }catch(e){}
+    return [];
+  }
+  function petakanPelanggan(){
+    return daftar(['customers','pelanggan','clients','customer','dataPelanggan']).map(function(c){
+      return {
+        id_kasir: String(ambil(c,['id','customerId','idPelanggan','kode'])),
+        nama:   String(ambil(c,['nama','name','namaPelanggan'])),
+        no_wa:  String(ambil(c,['wa','noWa','no_wa','phone','noHp','no_hp','telepon','whatsapp','hp'])),
+        alamat: String(ambil(c,['alamat','address'])),
+        zona:   String(ambil(c,['zona','zone','wilayah'])),
+        paket:  String(ambil(c,['paket','package','layanan'])),
+        harga:  Number(ambil(c,['harga','price','tarif','biaya','nominal']) || 0)
+      };
+    }).filter(function(c){ return c.id_kasir && c.id_kasir !== 'undefined'; });
+  }
+  function petakanTagihan(){
+    return daftar(['bills','tagihan','invoices','transactions','transaksi']).map(function(t){
+      var s = String(ambil(t,['status','keterangan'])).toLowerCase();
+      var tgl = ambil(t,['tanggal_bayar','tanggalBayar','paidAt','paid_at','tglBayar']);
+      var lunas = s.indexOf('lunas') > -1 || s === 'paid' || !!tgl;
+      var d = ambil(t,['created_at','createdAt','tanggal','date','tgl']);
+      var dt = d ? new Date(d) : new Date();
+      return {
+        id_kasir: String(ambil(t,['id','billId','idTagihan','noNota','nota'])),
+        pelanggan_id: String(ambil(t,['customerId','pelangganId','customer_id','pelanggan_id','idPelanggan','customer'])),
+        bulan: String(ambil(t,['bulan','periode','period','month'])),
+        nominal: Number(ambil(t,['nominal','amount','harga','total','bayar']) || 0),
+        status: lunas ? 'lunas' : 'belum',
+        tanggal_bayar: tgl ? new Date(tgl).toISOString() : null,
+        created_at: isNaN(dt.getTime()) ? new Date().toISOString() : dt.toISOString()
+      };
+    }).filter(function(t){ return t.id_kasir && t.pelanggan_id; });
+  }
+
+  window.sinkronSemuaKePortal = async function(tampilkanPesan){
+    if (sedang) return;
+    if (!navigator.onLine){ if (tampilkanPesan) alert('Tidak ada internet, sinkron dibatalkan.'); return; }
+    var pelanggan = petakanPelanggan();
+    if (!pelanggan.length){
+      if (tampilkanPesan) alert('Data pelanggan di aplikasi kasir tidak ketemu/kosong.');
+      console.log('[Portal] db pelanggan kosong. Isi db:', typeof db !== 'undefined' ? Object.keys(db) : 'db tidak ada');
+      return;
+    }
+    sedang = true;
+    var btn = document.getElementById('btnSinkronPortal');
+    if (btn){ btn.disabled = true; btn.textContent = '⏳ Menyinkronkan...'; }
+    try{
+      var resp = await fetch(URL_PEL + '/rest/v1/rpc/sinkron_dari_kasir', {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json', 'apikey':KEY_PEL, 'Authorization':'Bearer '+KEY_PEL },
+        body: JSON.stringify({ p_pelanggan: pelanggan, p_tagihan: petakanTagihan() })
+      });
+      var hasil = await resp.json().catch(function(){ return null; });
+      if (!resp.ok) throw new Error((hasil && hasil.message) || ('HTTP ' + resp.status));
+      console.log('[Portal] Sinkron berhasil:', hasil);
+      if (tampilkanPesan)
+        alert('Sinkron selesai.\nPelanggan terkirim: ' + hasil.pelanggan +
+              '\nTagihan terkirim: ' + hasil.tagihan +
+              '\n\nPIN yang sudah dibuat lewat Buat & Kirim PIN tidak berubah.');
+    }catch(e){
+      console.log('[Portal] Gagal:', e);
+      if (tampilkanPesan) alert('Sinkron gagal: ' + e.message +
+        '\n\nPastikan SQL perbaikan kolom sudah dijalankan di Supabase.');
+    }finally{
+      sedang = false;
+      if (btn){ btn.disabled = false; btn.textContent = '🔄 SINKRON'; }
+    }
+  };
+
+  function jadwalkan(){
+    clearTimeout(timer);
+    timer = setTimeout(function(){ window.sinkronSemuaKePortal(false); }, 3000);
+  }
+
+  function pasangTombol(){
+    if (document.getElementById('btnSinkronPortal')) return;
+    var acuan = null;
+    document.querySelectorAll('button').forEach(function(b){
+      if (!acuan && b.textContent.indexOf('PIN') > -1) acuan = b;
+    });
+    var btn = document.createElement('button');
+    btn.id = 'btnSinkronPortal';
+    btn.type = 'button';
+    btn.textContent = '🔄 SINKRON';
+    btn.addEventListener('click', function(){ window.sinkronSemuaKePortal(true); });
+    if (acuan && acuan.parentNode) acuan.parentNode.insertBefore(btn, acuan.nextSibling);
+    else document.body.appendChild(btn);
+  }
+
+  window.addEventListener('load', function(){
+    pasangTombol();
+    setTimeout(function(){ window.sinkronSemuaKePortal(false); }, 2000);
+  });
+  // Tombol Buat & Kirim PIN mungkin baru muncul setelah login, jadi dicek berkala
+  setInterval(pasangTombol, 2000);
+
+  if (typeof saveDB === 'function' && !saveDB.__portalDibungkus){
+    var asli = saveDB;
+    window.saveDB = function(){
+      var h = asli.apply(this, arguments);
+      jadwalkan();
+      return h;
+    };
+    window.saveDB.__portalDibungkus = true;
+  }
+  window.addEventListener('online', jadwalkan);
+})();
+</script>
+<style>
+  .baris-tombol-portal{
+    display:flex !important;
+    flex-wrap:nowrap !important;
+    align-items:center !important;
+    gap:8px !important;
+    overflow-x:auto;
+    scrollbar-width:none;
+    padding-bottom:2px;
+  }
+  .baris-tombol-portal::-webkit-scrollbar{ display:none; }
+  .baris-tombol-portal > button{
+    flex:0 0 auto !important;
+    white-space:nowrap !important;
+    height:42px;
+    margin:0 !important;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+  }
+  @media (max-width:560px){
+    .baris-tombol-portal{ gap:6px !important; }
+    .baris-tombol-portal > button{
+      height:38px;
+      font-size:12.5px !important;
+      padding-left:10px !important;
+      padding-right:10px !important;
+    }
+  }
+</style>
+<script>
+(function(){
+  function tombolSinkronPortal(){
+    // 1) Paling aman: id dari patch sinkron portal
+    var byId = document.getElementById('btnSinkronPortal');
+    if (byId) return byId;
+    // 2) Cadangan: teks persis, dan BUKAN tombol Isolir/RouterOS
+    return Array.prototype.slice.call(document.querySelectorAll('button')).filter(function(b){
+      var t = b.textContent.trim();
+      if (t.indexOf('Isolir') > -1 || t.indexOf('Router') > -1) return false;
+      return t.indexOf('Sinkron Semua Pelanggan') > -1 || t === '🔄 SINKRON' || t === 'Sinkron';
+    })[0] || null;
+  }
+
+  function rapikan(){
+    var btnPin = Array.prototype.slice.call(document.querySelectorAll('button')).filter(function(b){
+      return b.textContent.indexOf('PIN') > -1;
+    })[0];
+    if (!btnPin || !btnPin.parentElement) return;
+
+    var wadah = btnPin.parentElement;
+    wadah.classList.add('baris-tombol-portal');
+
+    var btnSinkron = tombolSinkronPortal();
+    if (btnSinkron && btnSinkron.parentElement !== wadah){
+      wadah.insertBefore(btnSinkron, btnPin.nextSibling);
+    }
+  }
+  window.addEventListener('load', rapikan);
+  setInterval(rapikan, 1500);
+})();
 </script>
 </body>
 </html>
