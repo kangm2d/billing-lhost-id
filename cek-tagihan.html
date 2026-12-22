@@ -48,13 +48,13 @@
   <div id="loginBox">
     <div class="brand" id="brandLogin">lhost.wifi.id</div>
     <h2>Portal Pelanggan WiFi</h2>
-    <p class="sub">Masukkan ID Pelanggan / Nomor WhatsApp beserta PIN dari Admin Pusat untuk melihat tagihan dan struk.</p>
+    <p class="sub">Masukkan ID Pelanggan beserta PIN dari Admin Pusat untuk melihat tagihan dan struk anda.</p>
     <div id="errorMsg" class="alert alert-error"></div>
 
-    <label for="identitas">ID Pelanggan / Nomor WhatsApp</label>
-    <input type="text" id="identitas" placeholder="Contoh: 1 atau 08123456789" autocomplete="username" inputmode="numeric">
+    <label for="identitas">ID Pelanggan</label>
+    <input type="text" id="identitas" placeholder="masukkan id pelanggan" autocomplete="username" inputmode="numeric">
 
-    <label for="pinPelanggan">PIN Keamanan (6 Digit)</label>
+    <label for="pinPelanggan">PIN Keamanan</label>
     <input type="password" id="pinPelanggan" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="current-password">
 
     <button type="button" class="btn-primary" id="btnMasuk">Masuk &amp; Cek Tagihan</button>
@@ -83,7 +83,7 @@
       <button type="button" class="btn-primary" id="btnSimpanPin">Simpan PIN Baru</button>
     </div>
 
-    <button type="button" class="btn-logout" id="btnKeluar">Keluar / Ganti Akun</button>
+    <button type="button" class="btn-logout" id="btnKeluar">Keluar Akun</button>
   </div>
 </div>
 
@@ -92,9 +92,9 @@
   const SUPABASE_URL_PEL = "https://zeqrlotoxdznitelirge.supabase.co";
   const SUPABASE_KEY_PEL = "sb_publishable_PkgdLNk1ZkkYN4QK8iflMw_XfqHPeQK";
   const NAMA_USAHA_PEL   = "lhost.wifi.id";
-  const NO_ADMIN_PEL     = "0812-xxxx-xxxx";   // tampil di layar
-  const REKENING_PEL     = "BRI - xxxx-xxxx";  // tampil di layar
-  const WA_ADMIN_PEL     = "62823xxxxxxxx";    // nomor WA admin, tanpa + dan tanpa -
+  const NO_ADMIN_PEL     = "0823-3552-7084";   // tampil di layar
+  const REKENING_PEL     = "BRI : 3645-0101-5067-531";  // tampil di layar
+  const WA_ADMIN_PEL     = "6282335527084";    // nomor WA admin, tanpa + dan tanpa -
   /* ================================== */
 
   let pelangganAktif = null;
